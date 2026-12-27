@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.northfield.coastrunway.data.preferences.ThemePreference
+import com.northfield.coastrunway.domain.SimulationInput
 import com.northfield.coastrunway.ui.canvas.SequenceFanChartCanvas
 import com.northfield.coastrunway.ui.canvas.YearByYearLedgerView
 import com.northfield.coastrunway.ui.canvas.formatCompactUsd
@@ -262,8 +263,7 @@ private fun WorkbenchLayout(
     onSetCanvasMode: (CanvasViewMode) -> Unit,
     onCrashAgeScrub: (Int) -> Unit,
     onSelectDockTab: (DockTab) -> Unit,
-    onUpdateInput: ((com.northfield.coastrunway.domain.SimulationInput) ->
-    com.northfield.coastrunway.domain.SimulationInput) -> Unit,
+    onUpdateInput: ((SimulationInput) -> SimulationInput) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier) {

@@ -107,8 +107,10 @@ object RetirementSimulator {
         )
         val retirementIndex = (input.targetRetirementAge - input.currentAge).coerceIn(0, totalYears)
         val medianAtRetirement = yearlyPoints[retirementIndex].p50Real
-        val safeMonthlyDraw = (medianAtRetirement * swrFraction +
-            if (pensionAppliesAtRetirement) annualPension else 0.0) / MONTHS_PER_YEAR
+        val safeMonthlyDraw = (
+            medianAtRetirement * swrFraction +
+                if (pensionAppliesAtRetirement) annualPension else 0.0
+            ) / MONTHS_PER_YEAR
 
         return SimulationResult(
             input = input,
