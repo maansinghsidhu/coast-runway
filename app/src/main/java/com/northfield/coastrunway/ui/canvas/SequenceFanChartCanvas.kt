@@ -383,6 +383,7 @@ fun YearByYearLedgerView(
 ) {
     Column(
         modifier = modifier
+            .heightIn(min = 160.dp)
             .background(
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 shape = RoundedCornerShape(14.dp),
@@ -402,7 +403,7 @@ fun YearByYearLedgerView(
             Text("Status", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(74.dp))
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             items(result.yearlyPoints, key = { it.age }) { pt ->
                 val rowTint = if (pt.isCrashYear) {
                     MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)

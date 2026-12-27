@@ -447,7 +447,7 @@ private fun SimulationKpiStrip(
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
-            SingleChoiceSegmentedButtonRow {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.width(156.dp)) {
                 SegmentedButton(
                     selected = state.canvasViewMode == CanvasViewMode.FAN_CHART,
                     onClick = { onSetCanvasMode(CanvasViewMode.FAN_CHART) },

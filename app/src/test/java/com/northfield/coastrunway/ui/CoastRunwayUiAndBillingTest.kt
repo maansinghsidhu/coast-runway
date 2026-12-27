@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.coastrunway.data.ai.FirebaseBrokerageStatementParser
@@ -104,8 +105,10 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("sequence_fan_chart").assertIsDisplayed()
 
         composeRule.onNodeWithTag("toggle_ledger").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("year_by_year_ledger").assertIsDisplayed()
         composeRule.onNodeWithTag("toggle_fan_chart").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("sequence_fan_chart").assertIsDisplayed()
 
         composeRule.onNodeWithTag("dock_tab_crash").performClick()
@@ -123,7 +126,7 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("header_pro_btn").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("pro_studio_title").assertIsDisplayed()
-        composeRule.onNodeWithTag("pro_preview_switch").performClick()
+        composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         viewModel.closeSheet()
@@ -132,15 +135,15 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("header_compare_btn").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("compare_sheet_title").assertIsDisplayed()
-        composeRule.onNodeWithTag("apply_mode_barista").performClick()
+        composeRule.onNodeWithTag("apply_mode_barista").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("header_ai_btn").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("parse_sample_btn").performClick()
+        composeRule.onNodeWithTag("parse_sample_btn").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("ai_parse_result_card").assertIsDisplayed()
-        composeRule.onNodeWithTag("apply_ai_allocation_btn").performClick()
+        composeRule.onNodeWithTag("ai_parse_result_card").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("apply_ai_allocation_btn").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         assertEquals(318_500.0, viewModel.uiState.value.activeInput.currentPortfolio, 1.0)
