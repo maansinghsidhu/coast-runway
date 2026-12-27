@@ -1,0 +1,8 @@
+CoastRunway es el laboratorio definitivo de planificacion de retiro anticipado y pruebas de estres para Coast-FIRE y Barista-FIRE.
+
+Caracteristicas Principales:
+• Planificacion 100% sin conexion: Calcula fechas de libertad y ahorro mensual sin anuncios.
+• Prueba de estres de secuencia de retornos: Grafico interactivo con marcador de anos de crisis.
+• Reglas Guyton-Klinger: Reglas de retiro dinamico.
+• Widget de Pantalla de Inicio: Sigue tu progreso de un vistazo.
+• Exportacion CSV gratuita y funciones Pro opcionales con IA.

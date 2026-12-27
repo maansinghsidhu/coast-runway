@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoastRunway</string>
+    <string name="widget_title">CoastRunwayウィジェット</string>
+    <string name="widget_description">Coast-FIREの進捗、リタイアまでのカウントダウン、安全な月次取り崩し額</string>
+    <string name="shortcut_crash_short">暴落テスト</string>
+    <string name="shortcut_crash_long">収益率順序リスクのストレステスト</string>
+    <string name="shortcut_compare_short">FIRE比較</string>
+    <string name="shortcut_compare_long">Coast対Barista対Full FIREの比較</string>
+    <string name="tab_coast">コースト</string>
+    <string name="tab_crash_swr">暴落 &amp; SWR</string>
+    <string name="tab_tax_pension">税金 &amp; 年金</string>
+    <string name="mode_coast">コースト</string>
+    <string name="mode_barista">バリスタ</string>
+    <string name="mode_full_fire">フルFIRE</string>
+    <string name="label_current_portfolio">現在のポートフォリオ</string>
+    <string name="label_monthly_contribution">月々の積立額</string>
+    <string name="label_target_retire_age">目標リタイア年齢</string>
+    <string name="label_crash_year">ベアマーケット暴落年</string>
+    <string name="label_crash_depth">下落の深刻度</string>
+    <string name="label_annual_spending">年間リタイア支出</string>
+    <string name="label_swr">安全取り崩し率 (SWR)</string>
+    <string name="label_guardrails">ガイトン＝クリングerガードレール</string>
+    <string name="label_survival">生存確率</string>
+    <string name="action_compare">FIREシナリオを比較</string>
+    <string name="action_ai_import">AI明細インポート</string>
+    <string name="action_export">シミュレーションをエクスポート</string>
+    <string name="action_pro_studio">Pro &amp; クラウド同期設定</string>
+    <string name="action_unlock_pro">CoastRunway Proのロック解除</string>
+    <string name="action_restore_purchases">購入を復元</string>
+    <string name="action_save_csv">CSVを保存</string>
+    <string name="action_share_csv">CSVを共有</string>
+    <string name="action_export_pdf">マルチページPDFレポートをエクスポート (Pro)</string>
+</resources>

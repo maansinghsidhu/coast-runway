@@ -1,0 +1,1 @@
+Rilis awal v1.0.0: kalkulator Coast-FIRE offline, uji stres krisis, dan ekspor CSV.

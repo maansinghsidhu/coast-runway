@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoastRunway</string>
+    <string name="widget_title">Cruscotto CoastRunway</string>
+    <string name="widget_description">Progresso Coast-FIRE, conto alla rovescia e prelievo mensile sicuro</string>
+    <string name="shortcut_crash_short">Stress Crollo</string>
+    <string name="shortcut_crash_long">Test di Resistenza Sequenza di Ritorni</string>
+    <string name="shortcut_compare_short">Confronta FIRE</string>
+    <string name="shortcut_compare_long">Confronta Coast vs Barista vs Full FIRE</string>
+    <string name="tab_coast">Coast</string>
+    <string name="tab_crash_swr">Crollo &amp; SWR</string>
+    <string name="tab_tax_pension">Tasse &amp; Pensione</string>
+    <string name="mode_coast">Coast</string>
+    <string name="mode_barista">Barista</string>
+    <string name="mode_full_fire">Full FIRE</string>
+    <string name="label_current_portfolio">Portafoglio Attuale</string>
+    <string name="label_monthly_contribution">Contributo Mensile</string>
+    <string name="label_target_retire_age">Eta di Pensionamento</string>
+    <string name="label_crash_year">Anno Crollo di Borsa</string>
+    <string name="label_crash_depth">Severita del Crollo</string>
+    <string name="label_annual_spending">Spese Annuali di Pensionamento</string>
+    <string name="label_swr">Tasso di Prelievo Sicuro (SWR)</string>
+    <string name="label_guardrails">Regole Guyton-Klinger</string>
+    <string name="label_survival">Sopravvivenza</string>
+    <string name="action_compare">Confronta Scenari FIRE</string>
+    <string name="action_ai_import">Importazione IA</string>
+    <string name="action_export">Esporta Percorso</string>
+    <string name="action_pro_studio">Impostazioni Pro e Sincronizzazione</string>
+    <string name="action_unlock_pro">Sblocca CoastRunway Pro</string>
+    <string name="action_restore_purchases">Ripristina Acquisti</string>
+    <string name="action_save_csv">Salva CSV</string>
+    <string name="action_share_csv">Condividi CSV</string>
+    <string name="action_export_pdf">Esporta Report PDF (Pro)</string>
+</resources>

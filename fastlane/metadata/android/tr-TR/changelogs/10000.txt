@@ -1,0 +1,1 @@
+İlk v1.0.0 sürümü: Çevrimdışı Coast-FIRE hesaplayıcı, kriz stres testleri ve CSV dışa aktarma.

@@ -1,0 +1,7 @@
+CoastRunway adalah kalkulator pensiun dini offline dan laboratorium risiko urutan return untuk pencari kebebasan finansial.
+
+Fitur Utama:
+• Perencanaan 100% Offline: Hitung target Coast-FIRE dan tanggal kebebasan tanpa iklan.
+• Uji Stres Urutan Return: Grafik interaktif dengan penanda tahun krisis.
+• Aturan Guyton-Klinger: Penarikan dinamis.
+• Widget Layar Utama & Ekspor CSV gratis.

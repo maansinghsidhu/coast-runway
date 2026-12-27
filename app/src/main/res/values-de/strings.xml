@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoastRunway</string>
+    <string name="widget_title">CoastRunway Dashboard</string>
+    <string name="widget_description">Coast-FIRE Fortschritt, Countdown und sichere monatliche Entnahme</string>
+    <string name="shortcut_crash_short">Crash Stresstest</string>
+    <string name="shortcut_crash_long">Sequenz-von-Erträgen Stresstest</string>
+    <string name="shortcut_compare_short">FIRE Vergleichen</string>
+    <string name="shortcut_compare_long">Coast vs Barista vs Full FIRE vergleichen</string>
+    <string name="tab_coast">Coast</string>
+    <string name="tab_crash_swr">Crash &amp; SWR</string>
+    <string name="tab_tax_pension">Steuern &amp; Rente</string>
+    <string name="mode_coast">Coast</string>
+    <string name="mode_barista">Barista</string>
+    <string name="mode_full_fire">Full FIRE</string>
+    <string name="label_current_portfolio">Aktuelles Portfolio</string>
+    <string name="label_monthly_contribution">Monatlicher Beitrag</string>
+    <string name="label_target_retire_age">Ziel-Renteneintrittsalter</string>
+    <string name="label_crash_year">Bärenmarkt-Crashjahr</string>
+    <string name="label_crash_depth">Crash-Schweregrad</string>
+    <string name="label_annual_spending">Jährliche Rentenausgaben</string>
+    <string name="label_swr">Sichere Entnahmerate (SWR)</string>
+    <string name="label_guardrails">Guyton-Klinger Leitlinien</string>
+    <string name="label_survival">Überlebensrate</string>
+    <string name="action_compare">FIRE Szenarien Vergleichen</string>
+    <string name="action_ai_import">KI-Kontoauszug Import</string>
+    <string name="action_export">Verlauf Exportieren</string>
+    <string name="action_pro_studio">Pro &amp; Cloud-Sync Einstellungen</string>
+    <string name="action_unlock_pro">CoastRunway Pro Freischalten</string>
+    <string name="action_restore_purchases">Käufe Wiederherstellen</string>
+    <string name="action_save_csv">CSV Speichern</string>
+    <string name="action_share_csv">CSV Teilen</string>
+    <string name="action_export_pdf">PDF Bericht Exportieren (Pro)</string>
+</resources>

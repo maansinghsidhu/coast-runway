@@ -1,0 +1,1 @@
+Version initiale v1.0.0 : calculateur Coast-FIRE hors ligne, tests de krach et export CSV.

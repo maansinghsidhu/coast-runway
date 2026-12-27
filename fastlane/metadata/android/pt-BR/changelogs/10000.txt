@@ -1,0 +1,1 @@
+Lancamento inicial v1.0.0: calculadora Coast-FIRE offline, testes de estresse e exportacao CSV.

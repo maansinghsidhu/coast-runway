@@ -1,0 +1,9 @@
+CoastRunway is the ultimate offline-first retirement calculator and sequence-of-returns risk laboratory for early retirement enthusiasts pursuing Coast-FIRE, Barista-FIRE, and Lean/Fat FIRE.
+
+Key Features:
+• 100% Offline Coast-FIRE & Barista-FIRE Planning: Compute exact freedom dates, target nest eggs, and required monthly savings without accounts or forced internet.
+• Interactive Sequence-of-Returns Stress Test: Pinch-and-scrub fan chart with a draggable Bear-Market Crash Year marker to evaluate survival odds under worst-case market timing.
+• Guyton-Klinger Guardrails: Dynamic withdrawal rules for variable retirement spending.
+• Glance Home-Screen Widget: Monitor your Coast-FIRE progress and safe monthly draw at a glance.
+• Plain-Text & CSV Export: Export your year-by-year runway schedule freely.
+• Pro Features (Optional): Gemini 2.5 Flash brokerage statement parser, side-by-side multi-scenario comparison, multi-page PDF reports, and encrypted cloud sync.

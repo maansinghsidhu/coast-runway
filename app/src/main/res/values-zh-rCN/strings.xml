@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoastRunway</string>
+    <string name="widget_title">CoastRunway 仪表盘</string>
+    <string name="widget_description">海岸FIRE进度、自由日倒计时与安全月度提取</string>
+    <string name="shortcut_crash_short">熊市压力</string>
+    <string name="shortcut_crash_long">收益顺序风险压力测试</string>
+    <string name="shortcut_compare_short">比较FIRE</string>
+    <string name="shortcut_compare_long">比较 Coast vs Barista vs Full FIRE</string>
+    <string name="tab_coast">海岸</string>
+    <string name="tab_crash_swr">暴跌 &amp; SWR</string>
+    <string name="tab_tax_pension">税务 &amp; 养老金</string>
+    <string name="mode_coast">海岸</string>
+    <string name="mode_barista">咖啡师</string>
+    <string name="mode_full_fire">完全FIRE</string>
+    <string name="label_current_portfolio">当前资产组合</string>
+    <string name="label_monthly_contribution">每月投入</string>
+    <string name="label_target_retire_age">目标退休年龄</string>
+    <string name="label_crash_year">熊市暴跌年份</string>
+    <string name="label_crash_depth">暴跌严重程度</string>
+    <string name="label_annual_spending">年度退休支出</string>
+    <string name="label_swr">安全提取率 (SWR)</string>
+    <string name="label_guardrails">盖顿-克林格护栏规则</string>
+    <string name="label_survival">生存概率</string>
+    <string name="action_compare">比较FIRE方案</string>
+    <string name="action_ai_import">AI账单导入</string>
+    <string name="action_export">导出模拟数据</string>
+    <string name="action_pro_studio">Pro与云同步设置</string>
+    <string name="action_unlock_pro">解锁 CoastRunway Pro</string>
+    <string name="action_restore_purchases">恢复购买</string>
+    <string name="action_save_csv">保存CSV</string>
+    <string name="action_share_csv">分享CSV</string>
+    <string name="action_export_pdf">导出多页PDF报告 (Pro)</string>
+</resources>

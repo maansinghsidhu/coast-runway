@@ -1,0 +1,8 @@
+CoastRunway est le laboratoire ultime de planification de retraite anticipee et de tests de resistance pour Coast-FIRE et Barista-FIRE.
+
+Fonctionnalites Cles :
+• Planification 100% hors ligne : Calculez vos dates de liberte et epargne sans publicite.
+• Test de resistance des retours : Graphique interactif avec marqueur de krach.
+• Regles de Guyton-Klinger : Regles de retrait dynamique.
+• Widget d'Ecran d'Accueil : Suivez votre progression.
+• Export CSV gratuit et options Pro.
