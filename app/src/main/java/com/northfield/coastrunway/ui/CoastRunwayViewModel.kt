@@ -222,6 +222,7 @@ class CoastRunwayViewModel(
 
     fun updateSimulationInput(transform: (SimulationInput) -> SimulationInput) {
         val updated = RetirementSimulator.normalize(transform(_uiState.value.activeInput))
+        _uiState.update { it.copy(activeInput = updated) }
         recomputeSimulation(updated, persistToPrefs = true)
     }
 
@@ -342,7 +343,6 @@ class CoastRunwayViewModel(
         }
         viewModelScope.launch {
             val sample = statementParser.parseSampleStatement()
-            saveSnapshot(sample.allocation, sample.rawJson)
             _uiState.update {
                 it.copy(
                     aiParseState = AiParseUiState.Success(
@@ -351,6 +351,7 @@ class CoastRunwayViewModel(
                     ),
                 )
             }
+            saveSnapshot(sample.allocation, sample.rawJson)
         }
     }
 

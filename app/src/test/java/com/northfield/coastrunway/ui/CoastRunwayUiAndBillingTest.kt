@@ -119,7 +119,9 @@ class CoastRunwayUiAndBillingTest {
         composeRule.waitForIdle()
         val initialCrashAge = viewModel.uiState.value.activeInput.crashAge
         composeRule.onNodeWithTag("crash_age_inc").triggerClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) {
+            viewModel.uiState.value.activeInput.crashAge == initialCrashAge + 1
+        }
         assertEquals(initialCrashAge + 1, viewModel.uiState.value.activeInput.crashAge)
     }
 
@@ -132,7 +134,7 @@ class CoastRunwayUiAndBillingTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("pro_studio_title").assertIsDisplayed()
         composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().triggerClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) { viewModel.uiState.value.isPro }
         assertTrue(
             "Expected isPro=true after switch, state=${viewModel.uiState.value.entitlement}",
             viewModel.uiState.value.isPro,
@@ -150,10 +152,12 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("header_ai_btn").triggerClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("parse_sample_btn").performScrollTo().triggerClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) { viewModel.uiState.value.aiParseState is AiParseUiState.Success }
         composeRule.onNodeWithTag("ai_parse_result_card").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("apply_ai_allocation_btn").performScrollTo().triggerClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) {
+            viewModel.uiState.value.activeInput.currentPortfolio > 300_000.0
+        }
 
         assertEquals(318_500.0, viewModel.uiState.value.activeInput.currentPortfolio, 1.0)
     }
