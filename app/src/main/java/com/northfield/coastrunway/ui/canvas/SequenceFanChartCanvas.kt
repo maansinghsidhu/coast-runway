@@ -393,92 +393,102 @@ fun YearByYearLedgerView(
             .padding(10.dp)
             .testTag("year_by_year_ledger"),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 6.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.ledger_col_age),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(0.55f),
-            )
-            Text(
-                text = stringResource(R.string.ledger_col_p50),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.ledger_col_coast_curve),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.ledger_col_draw_yr),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(0.85f),
-            )
-            Text(
-                text = stringResource(R.string.ledger_col_status),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.weight(0.95f),
-            )
-        }
+        LedgerHeaderRow()
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             items(result.yearlyPoints, key = { it.age }) { pt ->
-                val rowTint = if (pt.isCrashYear) {
-                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
-                } else {
-                    Color.Transparent
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(rowTint)
-                        .padding(vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = pt.age.toString(),
-                        style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                        modifier = Modifier.weight(0.55f),
-                    )
-                    Text(
-                        text = formatCompactUsd(pt.p50Real),
-                        style = TabularMetricStyle.copy(
-                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = formatCompactUsd(pt.coastCurveReal),
-                        style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = if (pt.annualDrawReal > 0) formatCompactUsd(pt.annualDrawReal) else "—",
-                        style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                        modifier = Modifier.weight(0.85f),
-                    )
-                    Text(
-                        text = pt.guardrailStatus.replace("_", " "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (pt.isCrashYear) {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(0.95f),
-                    )
-                }
+                LedgerProjectionRow(pt = pt)
                 Spacer(modifier = Modifier.height(1.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun LedgerHeaderRow() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.ledger_col_age),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.weight(0.55f),
+        )
+        Text(
+            text = stringResource(R.string.ledger_col_p50),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.ledger_col_coast_curve),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.ledger_col_draw_yr),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.weight(0.85f),
+        )
+        Text(
+            text = stringResource(R.string.ledger_col_status),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.weight(0.95f),
+        )
+    }
+}
+
+@Composable
+private fun LedgerProjectionRow(pt: YearlyProjectionPoint) {
+    val rowTint = if (pt.isCrashYear) {
+        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
+    } else {
+        Color.Transparent
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(rowTint)
+            .padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = pt.age.toString(),
+            style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+            modifier = Modifier.weight(0.55f),
+        )
+        Text(
+            text = formatCompactUsd(pt.p50Real),
+            style = TabularMetricStyle.copy(
+                fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                fontWeight = FontWeight.Medium,
+            ),
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = formatCompactUsd(pt.coastCurveReal),
+            style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = if (pt.annualDrawReal > 0) formatCompactUsd(pt.annualDrawReal) else "—",
+            style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+            modifier = Modifier.weight(0.85f),
+        )
+        Text(
+            text = pt.guardrailStatus.replace("_", " "),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (pt.isCrashYear) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(0.95f),
+        )
     }
 }
 

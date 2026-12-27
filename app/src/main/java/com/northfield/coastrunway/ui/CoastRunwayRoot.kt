@@ -437,48 +437,61 @@ private fun SimulationKpiStrip(
             SurvivalBadge(survivalOddsPct = res.survivalOddsPct)
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        CanvasModeToggleRow(
+            coastProgressPct = res.coastProgressPct,
+            canvasViewMode = state.canvasViewMode,
+            onSetCanvasMode = onSetCanvasMode,
+        )
+    }
+}
+
+@Composable
+private fun CanvasModeToggleRow(
+    coastProgressPct: Double,
+    canvasViewMode: CanvasViewMode,
+    onSetCanvasMode: (CanvasViewMode) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LinearProgressIndicator(
+            progress = { (coastProgressPct / 100.0).toFloat().coerceIn(0f, 1f) },
+            modifier = Modifier
+                .weight(1f)
+                .height(6.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        )
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier
+                .widthIn(min = 156.dp)
+                .heightIn(min = 48.dp),
         ) {
-            LinearProgressIndicator(
-                progress = { (res.coastProgressPct / 100.0).toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(6.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .widthIn(min = 156.dp)
-                    .heightIn(min = 48.dp),
+            SegmentedButton(
+                selected = canvasViewMode == CanvasViewMode.FAN_CHART,
+                onClick = { onSetCanvasMode(CanvasViewMode.FAN_CHART) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                modifier = Modifier.testTag("toggle_fan_chart"),
             ) {
-                SegmentedButton(
-                    selected = state.canvasViewMode == CanvasViewMode.FAN_CHART,
-                    onClick = { onSetCanvasMode(CanvasViewMode.FAN_CHART) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    modifier = Modifier.testTag("toggle_fan_chart"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.view_fan),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                SegmentedButton(
-                    selected = state.canvasViewMode == CanvasViewMode.LEDGER,
-                    onClick = { onSetCanvasMode(CanvasViewMode.LEDGER) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    modifier = Modifier.testTag("toggle_ledger"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.view_ledger),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.view_fan),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            SegmentedButton(
+                selected = canvasViewMode == CanvasViewMode.LEDGER,
+                onClick = { onSetCanvasMode(CanvasViewMode.LEDGER) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                modifier = Modifier.testTag("toggle_ledger"),
+            ) {
+                Text(
+                    text = stringResource(R.string.view_ledger),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

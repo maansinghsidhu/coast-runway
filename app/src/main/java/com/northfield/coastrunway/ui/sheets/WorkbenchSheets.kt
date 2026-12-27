@@ -203,71 +203,85 @@ private fun CompareMatrixContent(
     }
 
     rows.forEach { row ->
-        val selected = row.mode == activeMode
-        val modeLabel = localizedModeLabel(row.mode)
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("compare_row_${row.mode.name.lowercase(Locale.US)}"),
-            colors = CardDefaults.cardColors(
-                containerColor = if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
-            ),
-            border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+        CompareScenarioCard(
+            row = row,
+            selected = row.mode == activeMode,
+            isPro = isPro,
+            onApplyMode = onApplyMode,
+        )
+    }
+}
+
+@Composable
+private fun CompareScenarioCard(
+    row: ScenarioComparisonRow,
+    selected: Boolean,
+    isPro: Boolean,
+    onApplyMode: (FireMode) -> Unit,
+) {
+    val modeLabel = localizedModeLabel(row.mode)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("compare_row_${row.mode.name.lowercase(Locale.US)}"),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
+        border = if (selected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(modeLabel, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = if (isPro || selected) {
+                        stringResource(R.string.compare_freedom_age_fmt, row.freedomAge)
+                    } else {
+                        stringResource(R.string.compare_pro_matrix)
+                    },
+                    style = TabularMetricStyle,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (isPro || selected) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(modeLabel, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text = if (isPro || selected) {
-                            stringResource(R.string.compare_freedom_age_fmt, row.freedomAge)
-                        } else {
-                            stringResource(R.string.compare_pro_matrix)
-                        },
-                        style = TabularMetricStyle,
-                        color = MaterialTheme.colorScheme.primary,
+                    MetricMini(stringResource(R.string.metric_target), formatCompactUsd(row.targetPortfolio))
+                    MetricMini(
+                        stringResource(R.string.metric_survival),
+                        String.format(Locale.US, "%.1f%%", row.survivalOddsPct),
                     )
+                    MetricMini(stringResource(R.string.metric_draw_mo), formatUsdWhole(row.safeMonthlyDraw))
                 }
-                if (isPro || selected) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                if (isPro && !selected) {
+                    OutlinedButton(
+                        onClick = { onApplyMode(row.mode) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("apply_mode_${row.mode.name.lowercase(Locale.US)}"),
                     ) {
-                        MetricMini(stringResource(R.string.metric_target), formatCompactUsd(row.targetPortfolio))
-                        MetricMini(
-                            stringResource(R.string.metric_survival),
-                            String.format(Locale.US, "%.1f%%", row.survivalOddsPct),
-                        )
-                        MetricMini(stringResource(R.string.metric_draw_mo), formatUsdWhole(row.safeMonthlyDraw))
+                        Text(stringResource(R.string.action_switch_canvas_fmt, modeLabel))
                     }
-                    if (isPro && !selected) {
-                        OutlinedButton(
-                            onClick = { onApplyMode(row.mode) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .testTag("apply_mode_${row.mode.name.lowercase(Locale.US)}"),
-                        ) {
-                            Text(stringResource(R.string.action_switch_canvas_fmt, modeLabel))
-                        }
-                    }
-                } else {
-                    Text(
-                        text = stringResource(R.string.compare_upgrade_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
+            } else {
+                Text(
+                    text = stringResource(R.string.compare_upgrade_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
