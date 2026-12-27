@@ -162,7 +162,7 @@ class CoastRunwayUiAndBillingTest {
         assertEquals(318_500.0, viewModel.uiState.value.activeInput.currentPortfolio, 1.0)
     }
 
-    private fun SemanticsNodeInteraction.triggerClick(): SemanticsNodeInteraction = performSemanticsAction(SemanticsActions.OnClick)
+    private fun SemanticsNodeInteraction.triggerClick() = performSemanticsAction(SemanticsActions.OnClick)
 
     @Test
     fun `dark theme preference renders cleanly without errors`() {
