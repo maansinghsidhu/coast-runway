@@ -28,7 +28,7 @@
     <string name="chart_zoom_hint_fmt">Zoom %1$s · Trascina il marcatore di crollo</string>
     <string name="chart_drag_hint_fmt">Trascina o tocca per spostare l\'Anno di Crollo (Età %1$d)</string>
     <string name="chart_age_fmt">Età %1$d</string>
-    <string name="chart_retire_freedom_fmt">Pensione %1$s · Libertà %2$s</string>
+    <string name="chart_retire_freedom_fmt">Pensione %1$d · Libertà %2$d</string>
     <string name="ledger_col_age">Età</string>
     <string name="ledger_col_p50">P50 Reale</string>
     <string name="ledger_col_coast_curve">Curva Coast</string>
