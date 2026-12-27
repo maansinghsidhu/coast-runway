@@ -1,0 +1,1 @@
+Initial v1.0.0 release of CoastRunway: offline Coast-FIRE calculator, interactive crash-year stress tests, Guyton-Klinger guardrails, Glance widget, and CSV export.

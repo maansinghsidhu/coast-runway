@@ -1,0 +1,8 @@
+CoastRunway e o laboratorio definitivo de planejamento de aposentadoria antecipada e testes de estresse para Coast-FIRE e Barista-FIRE.
+
+Recursos Principais:
+• Planejamento 100% offline: Calcule datas de liberdade e economias mensais sem anuncios.
+• Teste de estresse de sequencia de retornos: Grafico interativo com marcador de crash de mercado.
+• Regras Guyton-Klinger: Regras dinamicas de retirada.
+• Widget de Tela Inicial: Acompanhe seu progresso.
+• Exportacao CSV gratuita e recursos Pro opcionais.

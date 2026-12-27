@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoastRunway</string>
+    <string name="widget_title">لوحة تحكم CoastRunway</string>
+    <string name="widget_description">تقدم Coast-FIRE والعد التنازلي ليوم الحرية والسحب الشهري الآمن</string>
+    <string name="shortcut_crash_short">ضغط الانهيار</string>
+    <string name="shortcut_crash_long">اختبار ضغط مخاطر تسلسل العوائد</string>
+    <string name="shortcut_compare_short">مقارنة FIRE</string>
+    <string name="shortcut_compare_long">مقارنة Coast مقابل Barista مقابل Full FIRE</string>
+    <string name="tab_coast">الساحل</string>
+    <string name="tab_crash_swr">الانهيار و SWR</string>
+    <string name="tab_tax_pension">الضرائب والمعاشات</string>
+    <string name="mode_coast">الساحل</string>
+    <string name="mode_barista">باريستا</string>
+    <string name="mode_full_fire">FIRE الكامل</string>
+    <string name="label_current_portfolio">محفظة الاستثمار الحالية</string>
+    <string name="label_monthly_contribution">الاشتراك الشهري</string>
+    <string name="label_target_retire_age">سن التقاعد المستهدف</string>
+    <string name="label_crash_year">عام الانهيار في السوق الهابطة</string>
+    <string name="label_crash_depth">شدة تراجع الانهيار</string>
+    <string name="label_annual_spending">الإنفاق السنوي للتقاعد</string>
+    <string name="label_swr">معدل السحب الآمن (SWR)</string>
+    <string name="label_guardrails">قواعد حماية جويتون-كلينجر</string>
+    <string name="label_survival">احتمال البقاء</string>
+    <string name="action_compare">مقارنة سيناريوهات FIRE</string>
+    <string name="action_ai_import">استيراد كشف الحساب بالذكاء الاصطناعي</string>
+    <string name="action_export">تصدير المسار</string>
+    <string name="action_pro_studio">إعدادات Pro والمزامنة السحابية</string>
+    <string name="action_unlock_pro">فتح CoastRunway Pro</string>
+    <string name="action_restore_purchases">استعادة المشتريات</string>
+    <string name="action_save_csv">حفظ CSV</string>
+    <string name="action_share_csv">مشاركة CSV</string>
+    <string name="action_export_pdf">تصدير تقرير PDF متعدد الصفحات (Pro)</string>
+</resources>

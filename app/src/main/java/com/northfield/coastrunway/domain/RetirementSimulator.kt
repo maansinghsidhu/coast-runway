@@ -1,0 +1,436 @@
+package com.northfield.coastrunway.domain
+
+import java.time.Year
+import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+object RetirementSimulator {
+    private const val MONTE_CARLO_PATHS = 1_000
+    private const val MIN_AGE = 18
+    private const val MAX_LIFE_AGE = 105
+    private const val MONTHS_PER_YEAR = 12.0
+
+    fun normalize(raw: SimulationInput): SimulationInput {
+        val age = raw.currentAge.coerceIn(MIN_AGE, 85)
+        val retireAge = raw.targetRetirementAge.coerceIn(age + 1, 90)
+        val lifeAge = raw.lifeExpectancyAge.coerceIn(retireAge + 1, MAX_LIFE_AGE)
+        return raw.copy(
+            currentAge = age,
+            targetRetirementAge = retireAge,
+            lifeExpectancyAge = lifeAge,
+            currentPortfolio = raw.currentPortfolio.coerceAtLeast(0.0),
+            monthlyContribution = raw.monthlyContribution.coerceAtLeast(0.0),
+            expectedNominalReturnPct = raw.expectedNominalReturnPct.coerceIn(0.0, 20.0),
+            volatilityStdDevPct = raw.volatilityStdDevPct.coerceIn(0.5, 40.0),
+            inflationPct = raw.inflationPct.coerceIn(0.0, 12.0),
+            expenseRatioPct = raw.expenseRatioPct.coerceIn(0.0, 5.0),
+            taxDragPct = raw.taxDragPct.coerceIn(0.0, 10.0),
+            annualRetirementSpending = raw.annualRetirementSpending.coerceAtLeast(1_200.0),
+            safeWithdrawalRatePct = raw.safeWithdrawalRatePct.coerceIn(1.5, 10.0),
+            baristaMonthlyIncome = raw.baristaMonthlyIncome.coerceAtLeast(0.0),
+            baristaYearsAfterCoast = raw.baristaYearsAfterCoast.coerceIn(1, 30),
+            guardrailBandPct = raw.guardrailBandPct.coerceIn(5.0, 50.0),
+            guardrailStepPct = raw.guardrailStepPct.coerceIn(2.0, 25.0),
+            crashAge = raw.crashAge.coerceIn(age, lifeAge),
+            crashDepthPct = raw.crashDepthPct.coerceIn(0.0, 70.0),
+            crashRecoveryYears = raw.crashRecoveryYears.coerceIn(1, 5),
+            pensionStartAge = raw.pensionStartAge.coerceIn(50, lifeAge),
+            pensionMonthlyBenefit = raw.pensionMonthlyBenefit.coerceAtLeast(0.0),
+            windfallAge = raw.windfallAge.coerceIn(age, lifeAge),
+            windfallAmount = raw.windfallAmount.coerceAtLeast(0.0),
+        )
+    }
+
+    fun simulate(
+        rawInput: SimulationInput,
+        baseCalendarYear: Int = Year.now().value,
+    ): SimulationResult {
+        val startNs = System.nanoTime()
+        val input = normalize(rawInput)
+
+        val grossReal = (1.0 + input.expectedNominalReturnPct / 100.0) /
+            (1.0 + input.inflationPct / 100.0) - 1.0
+        val netRealRate = grossReal - (input.expenseRatioPct + input.taxDragPct) / 100.0
+        val swrFraction = input.safeWithdrawalRatePct / 100.0
+        val annualPension = input.pensionMonthlyBenefit * MONTHS_PER_YEAR
+        val pensionAppliesAtRetirement = input.pensionStartAge <= input.targetRetirementAge
+        val netRetirementNeed = max(
+            0.0,
+            input.annualRetirementSpending - if (pensionAppliesAtRetirement) annualPension else 0.0,
+        )
+        val fullFireNumber = netRetirementNeed / swrFraction
+        val baristaAnnualOffset = input.baristaMonthlyIncome * MONTHS_PER_YEAR
+        val baristaNetNeed = max(0.0, netRetirementNeed - baristaAnnualOffset)
+        val baristaFireNumber = baristaNetNeed / swrFraction
+
+        val yearsToRetire = input.targetRetirementAge - input.currentAge
+        val growthFactorToRetire = (1.0 + netRealRate).coerceAtLeast(0.25).pow(yearsToRetire.toDouble())
+        val coastFireTargetToday = if (growthFactorToRetire > 0.0) {
+            fullFireNumber / growthFactorToRetire
+        } else {
+            fullFireNumber
+        }
+        val coastProgressPct = if (coastFireTargetToday <= 0.0) {
+            100.0
+        } else {
+            (input.currentPortfolio / coastFireTargetToday * 100.0).coerceIn(0.0, 999.0)
+        }
+        val alreadyCoastFire = input.currentPortfolio >= coastFireTargetToday
+
+        val freedomAge = computeFreedomAge(input, netRealRate, fullFireNumber, baristaFireNumber)
+        val freedomYear = baseCalendarYear + (freedomAge - input.currentAge)
+
+        val totalYears = input.lifeExpectancyAge - input.currentAge
+        val mcWithCrash = runMonteCarlo(
+            input = input,
+            netRealRate = netRealRate,
+            freedomAge = freedomAge,
+            applyCrash = true,
+        )
+        val mcWithoutCrash = if (input.crashDepthPct > 0.0) {
+            runMonteCarlo(
+                input = input,
+                netRealRate = netRealRate,
+                freedomAge = freedomAge,
+                applyCrash = false,
+            )
+        } else {
+            mcWithCrash
+        }
+
+        val yearlyPoints = buildYearlyPoints(
+            input = input,
+            baseCalendarYear = baseCalendarYear,
+            totalYears = totalYears,
+            netRealRate = netRealRate,
+            fullFireNumber = fullFireNumber,
+            baristaFireNumber = baristaFireNumber,
+            freedomAge = freedomAge,
+            mc = mcWithCrash,
+        )
+
+        val retirementIndex = (input.targetRetirementAge - input.currentAge).coerceIn(0, totalYears)
+        val medianAtRetirement = yearlyPoints[retirementIndex].p50Real
+        val safeMonthlyDraw = (medianAtRetirement * swrFraction +
+            if (pensionAppliesAtRetirement) annualPension else 0.0) / MONTHS_PER_YEAR
+
+        val elapsedMicros = max(1L, (System.nanoTime() - startNs) / 1_000L)
+        return SimulationResult(
+            input = input,
+            realReturnPct = netRealRate * 100.0,
+            fullFireNumber = fullFireNumber,
+            coastFireTargetToday = coastFireTargetToday,
+            coastProgressPct = coastProgressPct,
+            coastFreedomAge = freedomAge,
+            coastFreedomYear = freedomYear,
+            alreadyCoastFire = alreadyCoastFire,
+            baristaFireNumber = baristaFireNumber,
+            safeMonthlyDrawAtRetirement = safeMonthlyDraw,
+            survivalOddsPct = mcWithCrash.survivalOddsPct,
+            baselineSurvivalOddsNoCrashPct = mcWithoutCrash.survivalOddsPct,
+            medianTerminalWealth = mcWithCrash.p50[totalYears],
+            p10TerminalWealth = mcWithCrash.p10[totalYears],
+            guardrailAdjustmentsCount = mcWithCrash.medianGuardrailCount,
+            yearlyPoints = yearlyPoints,
+            computeTimeMicros = elapsedMicros,
+        )
+    }
+
+    private fun computeFreedomAge(
+        input: SimulationInput,
+        netRealRate: Double,
+        fullFireNumber: Double,
+        baristaFireNumber: Double,
+    ): Int {
+        var balance = input.currentPortfolio
+        val annualContrib = input.monthlyContribution * MONTHS_PER_YEAR
+        for (age in input.currentAge..input.targetRetirementAge) {
+            val yearsRemaining = input.targetRetirementAge - age
+            val targetAtAge = when (input.fireMode) {
+                FireMode.COAST -> {
+                    val factor = (1.0 + netRealRate).coerceAtLeast(0.25).pow(yearsRemaining.toDouble())
+                    fullFireNumber / factor
+                }
+                FireMode.BARISTA -> {
+                    val factor = (1.0 + netRealRate).coerceAtLeast(0.25).pow(yearsRemaining.toDouble())
+                    baristaFireNumber / factor
+                }
+                FireMode.FULL_FIRE -> fullFireNumber
+            }
+            if (balance >= targetAtAge) {
+                return age
+            }
+            val windfall = if (age == input.windfallAge) input.windfallAmount else 0.0
+            balance = balance * (1.0 + netRealRate) + annualContrib + windfall
+        }
+        return input.targetRetirementAge
+    }
+
+    private fun buildYearlyPoints(
+        input: SimulationInput,
+        baseCalendarYear: Int,
+        totalYears: Int,
+        netRealRate: Double,
+        fullFireNumber: Double,
+        baristaFireNumber: Double,
+        freedomAge: Int,
+        mc: MonteCarloSummary,
+    ): List<YearlyProjectionPoint> {
+        val list = ArrayList<YearlyProjectionPoint>(totalYears + 1)
+        val feeRate = (input.expenseRatioPct + input.taxDragPct) / 100.0
+        for (step in 0..totalYears) {
+            val age = input.currentAge + step
+            val yearsToRetire = max(0, input.targetRetirementAge - age)
+            val discountFactor = (1.0 + netRealRate).coerceAtLeast(0.25).pow(yearsToRetire.toDouble())
+            val coastCurve = fullFireNumber / discountFactor
+            val baristaCurve = baristaFireNumber / discountFactor
+            val pension = if (age >= input.pensionStartAge) {
+                input.pensionMonthlyBenefit * MONTHS_PER_YEAR
+            } else {
+                0.0
+            }
+            val baristaBridge = if (
+                input.fireMode == FireMode.BARISTA &&
+                age in freedomAge until min(input.lifeExpectancyAge, freedomAge + input.baristaYearsAfterCoast)
+            ) {
+                input.baristaMonthlyIncome * MONTHS_PER_YEAR
+            } else {
+                0.0
+            }
+            val guaranteed = pension + baristaBridge
+            val draw = when {
+                age >= input.targetRetirementAge -> mc.medianDraws[step]
+                input.fireMode == FireMode.BARISTA && age >= freedomAge ->
+                    max(0.0, input.annualRetirementSpending * 0.65 - guaranteed)
+                else -> 0.0
+            }
+            val isCrash = age == input.crashAge && input.crashDepthPct > 0.0
+            list.add(
+                YearlyProjectionPoint(
+                    age = age,
+                    calendarYear = baseCalendarYear + step,
+                    p10Real = mc.p10[step],
+                    p25Real = mc.p25[step],
+                    p50Real = mc.p50[step],
+                    p75Real = mc.p75[step],
+                    p90Real = mc.p90[step],
+                    coastCurveReal = coastCurve,
+                    baristaCurveReal = baristaCurve,
+                    annualDrawReal = draw,
+                    guaranteedIncomeReal = guaranteed,
+                    taxAndFeeDragReal = mc.p50[step] * feeRate,
+                    guardrailStatus = if (isCrash) "CRASH_SHOCK" else mc.modalStatus[step],
+                    isCrashYear = isCrash,
+                ),
+            )
+        }
+        return list
+    }
+
+    private fun runMonteCarlo(
+        input: SimulationInput,
+        netRealRate: Double,
+        freedomAge: Int,
+        applyCrash: Boolean,
+    ): MonteCarloSummary {
+        val totalYears = input.lifeExpectancyAge - input.currentAge
+        val pathValues = Array(totalYears + 1) { DoubleArray(MONTE_CARLO_PATHS) }
+        val drawValues = Array(totalYears + 1) { DoubleArray(MONTE_CARLO_PATHS) }
+        val statusCounts = Array(totalYears + 1) { IntArray(4) } // 0=NORMAL, 1=CUT, 2=RAISE, 3=DEPLETED
+        val rng = XorShift64Star(input.seed xor (input.crashAge.toLong() shl 16) xor input.fireMode.ordinal.toLong())
+
+        val sigma = input.volatilityStdDevPct / 100.0
+        val annualContrib = input.monthlyContribution * MONTHS_PER_YEAR
+        val initialSwr = input.safeWithdrawalRatePct / 100.0
+        val upperBand = initialSwr * (1.0 + input.guardrailBandPct / 100.0)
+        val lowerBand = initialSwr * (1.0 - input.guardrailBandPct / 100.0)
+        val stepFactor = input.guardrailStepPct / 100.0
+        val crashStep = input.crashAge - input.currentAge
+        val recoveryYears = input.crashRecoveryYears
+        val crashPenaltyPerYear = if (applyCrash && input.crashDepthPct > 0.0) {
+            val totalRemaining = (1.0 - input.crashDepthPct / 100.0).coerceIn(0.15, 1.0)
+            totalRemaining.pow(1.0 / recoveryYears.toDouble()) - 1.0
+        } else {
+            0.0
+        }
+
+        var survivingPaths = 0
+        var totalGuardrailEvents = 0
+
+        for (p in 0 until MONTE_CARLO_PATHS) {
+            var balance = input.currentPortfolio
+            var adjustedSpending = input.annualRetirementSpending
+            var lastReturnPositive = true
+
+            for (step in 0..totalYears) {
+                val age = input.currentAge + step
+                pathValues[step][p] = balance
+                if (step == totalYears) {
+                    if (balance > 0.0) survivingPaths++
+                    break
+                }
+
+                val pension = if (age >= input.pensionStartAge) {
+                    input.pensionMonthlyBenefit * MONTHS_PER_YEAR
+                } else {
+                    0.0
+                }
+                val baristaBridge = if (
+                    input.fireMode == FireMode.BARISTA &&
+                    age in freedomAge until min(input.lifeExpectancyAge, freedomAge + input.baristaYearsAfterCoast)
+                ) {
+                    input.baristaMonthlyIncome * MONTHS_PER_YEAR
+                } else {
+                    0.0
+                }
+
+                val inCrashWindow = applyCrash &&
+                    input.crashDepthPct > 0.0 &&
+                    step in crashStep until (crashStep + recoveryYears)
+
+                val sampledReturn = if (inCrashWindow) {
+                    crashPenaltyPerYear + rng.nextGaussian() * (sigma * 0.35)
+                } else {
+                    netRealRate + rng.nextGaussian() * sigma
+                }.coerceIn(-0.65, 0.75)
+
+                val windfall = if (age == input.windfallAge) input.windfallAmount else 0.0
+                var statusCode = 0
+                var actualDraw = 0.0
+
+                if (age < input.targetRetirementAge) {
+                    val contributesThisYear = when (input.fireMode) {
+                        FireMode.COAST -> age < freedomAge
+                        FireMode.BARISTA -> age < freedomAge
+                        FireMode.FULL_FIRE -> true
+                    }
+                    val contrib = if (contributesThisYear) annualContrib else 0.0
+                    val bridgeDraw = if (input.fireMode == FireMode.BARISTA && age >= freedomAge) {
+                        max(0.0, input.annualRetirementSpending * 0.65 - (pension + baristaBridge))
+                    } else {
+                        0.0
+                    }
+                    actualDraw = min(balance, bridgeDraw)
+                    balance = max(0.0, (balance - actualDraw + contrib + windfall) * (1.0 + sampledReturn))
+                } else {
+                    val targetDraw = max(0.0, adjustedSpending - (pension + baristaBridge))
+                    if (input.guardrailsEnabled && balance > 0.0) {
+                        val currentRate = targetDraw / balance
+                        if (currentRate > upperBand && !lastReturnPositive) {
+                            adjustedSpending *= (1.0 - stepFactor)
+                            totalGuardrailEvents++
+                            statusCode = 1
+                        } else if (currentRate < lowerBand && lastReturnPositive) {
+                            adjustedSpending *= (1.0 + stepFactor)
+                            totalGuardrailEvents++
+                            statusCode = 2
+                        }
+                    }
+                    val finalTargetDraw = max(0.0, adjustedSpending - (pension + baristaBridge))
+                    actualDraw = min(balance, finalTargetDraw)
+                    balance = max(0.0, (balance - actualDraw + windfall) * (1.0 + sampledReturn))
+                    if (balance <= 0.0) statusCode = 3
+                }
+
+                drawValues[step][p] = actualDraw
+                statusCounts[step][statusCode]++
+                lastReturnPositive = sampledReturn >= 0.0
+            }
+        }
+
+        val p10 = DoubleArray(totalYears + 1)
+        val p25 = DoubleArray(totalYears + 1)
+        val p50 = DoubleArray(totalYears + 1)
+        val p75 = DoubleArray(totalYears + 1)
+        val p90 = DoubleArray(totalYears + 1)
+        val medianDraws = DoubleArray(totalYears + 1)
+        val modalStatus = Array(totalYears + 1) { "NORMAL" }
+
+        for (step in 0..totalYears) {
+            val col = pathValues[step]
+            col.sort()
+            p10[step] = percentileSorted(col, 0.10)
+            p25[step] = percentileSorted(col, 0.25)
+            p50[step] = percentileSorted(col, 0.50)
+            p75[step] = percentileSorted(col, 0.75)
+            p90[step] = percentileSorted(col, 0.90)
+
+            val draws = drawValues[step]
+            draws.sort()
+            medianDraws[step] = percentileSorted(draws, 0.50)
+
+            val counts = statusCounts[step]
+            val bestIdx = counts.indices.maxByOrNull { counts[it] } ?: 0
+            modalStatus[step] = when (bestIdx) {
+                1 -> "CUT_-10%"
+                2 -> "RAISE_+10%"
+                3 -> "DEPLETED"
+                else -> "NORMAL"
+            }
+        }
+
+        return MonteCarloSummary(
+            p10 = p10,
+            p25 = p25,
+            p50 = p50,
+            p75 = p75,
+            p90 = p90,
+            medianDraws = medianDraws,
+            modalStatus = modalStatus,
+            survivalOddsPct = survivingPaths.toDouble() / MONTE_CARLO_PATHS.toDouble() * 100.0,
+            medianGuardrailCount = (totalGuardrailEvents.toDouble() / MONTE_CARLO_PATHS.toDouble()).toInt(),
+        )
+    }
+
+    private fun percentileSorted(sorted: DoubleArray, fraction: Double): Double {
+        if (sorted.isEmpty()) return 0.0
+        val idx = (fraction * (sorted.size - 1)).toInt().coerceIn(0, sorted.lastIndex)
+        return sorted[idx]
+    }
+
+    private class MonteCarloSummary(
+        val p10: DoubleArray,
+        val p25: DoubleArray,
+        val p50: DoubleArray,
+        val p75: DoubleArray,
+        val p90: DoubleArray,
+        val medianDraws: DoubleArray,
+        val modalStatus: Array<String>,
+        val survivalOddsPct: Double,
+        val medianGuardrailCount: Int,
+    )
+
+    private class XorShift64Star(seed: Long) {
+        private var state = if (seed == 0L) 0x9E3779B97F4A7C15UL.toLong() else seed
+        private var hasSpare = false
+        private var spare = 0.0
+
+        fun nextUniform(): Double {
+            var x = state
+            x = x xor (x ushr 12)
+            x = x xor (x shl 25)
+            x = x xor (x ushr 27)
+            state = x
+            val raw = (x * 0x2545F4914F6CDD1DL) ushr 11
+            return (raw.toDouble() / (1L shl 53).toDouble()).coerceIn(1e-12, 1.0 - 1e-12)
+        }
+
+        fun nextGaussian(): Double {
+            if (hasSpare) {
+                hasSpare = false
+                return spare
+            }
+            val u1 = nextUniform()
+            val u2 = nextUniform()
+            val mag = sqrt(-2.0 * ln(u1))
+            val angle = 2.0 * Math.PI * u2
+            spare = mag * cos(angle)
+            hasSpare = true
+            return mag * kotlin.math.sin(angle)
+        }
+    }
+}

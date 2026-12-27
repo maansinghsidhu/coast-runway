@@ -1,0 +1,1 @@
+Erste Version v1.0.0: Offline Coast-FIRE Rechner, Stresstests und CSV-Export.

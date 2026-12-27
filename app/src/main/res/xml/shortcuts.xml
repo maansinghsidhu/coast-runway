@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="crash_stress"
+        android:shortcutLongLabel="@string/shortcut_crash_long"
+        android:shortcutShortLabel="@string/shortcut_crash_short">
+        <intent
+            android:action="com.northfield.coastrunway.ACTION_CRASH_STRESS"
+            android:targetClass="com.northfield.coastrunway.MainActivity"
+            android:targetPackage="com.northfield.coastrunway" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="compare_scenarios"
+        android:shortcutLongLabel="@string/shortcut_compare_long"
+        android:shortcutShortLabel="@string/shortcut_compare_short">
+        <intent
+            android:action="com.northfield.coastrunway.ACTION_COMPARE"
+            android:targetClass="com.northfield.coastrunway.MainActivity"
+            android:targetPackage="com.northfield.coastrunway" />
+    </shortcut>
+</shortcuts>

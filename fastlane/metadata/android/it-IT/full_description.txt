@@ -1,0 +1,8 @@
+CoastRunway e il laboratorio definitivo di pianificazione della pensione anticipata e stress test per Coast-FIRE e Barista-FIRE.
+
+Caratteristiche Principali:
+• Pianificazione 100% offline: Calcola date di liberta e risparmio senza pubblicita.
+• Stress test sequenza di rendimenti: Grafico interattivo con marcatore di crollo.
+• Regole Guyton-Klinger: Regole di prelievo dinamico.
+• Widget Schermata Principale: Monitora i progressi.
+• Esportazione CSV gratuita e funzioni Pro opzionali.

@@ -1,0 +1,8 @@
+CoastRunway ist das ultimative Offline-Ruhestandsplanungs- und Stresstestlabor für Coast-FIRE und Barista-FIRE Enthusiasten.
+
+Hauptmerkmale:
+• 100% Offline-Planung: Berechnen Sie Freiheitsdaten und Sparziele ohne Werbung.
+• Stresstest für Ertragssequenzen: Interaktives Diagramm mit Bärenmarkt-Crash-Marker.
+• Guyton-Klinger Leitlinien: Dynamische Entnahmeregeln.
+• Startbildschirm-Widget: Fortschritt im Blick.
+• Kostenloser CSV-Export und optionale Pro-Funktionen.
