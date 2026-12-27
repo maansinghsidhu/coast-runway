@@ -103,224 +103,258 @@ fun SequenceFanChartCanvas(
     )
 
     Column(modifier = modifier) {
-        Row(
+        FanChartTopHint(
+            yPeak = yPeak,
+            zoomFactor = zoomFactor,
+            crashAge = result.input.crashAge,
+        )
+
+        FanChartCanvasBody(
+            visiblePoints = visiblePoints,
+            minAge = minAge,
+            maxAge = maxAge,
+            yPeak = yPeak,
+            targetRetirementAge = result.input.targetRetirementAge,
+            crashAge = result.input.crashAge,
+            chartDescription = chartDescription,
+            canvasWidthPx = canvasWidthPx,
+            onCanvasWidthChanged = { canvasWidthPx = it },
+            onZoomFactorChanged = { zoomFactor = (zoomFactor * it).coerceIn(1f, 2.8f) },
+            onCrashAgeScrub = { age ->
+                if (age != lastHapticAge) {
+                    lastHapticAge = age
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+                onCrashAgeScrub(age)
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Peak ${formatCompactUsd(yPeak)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                .weight(1f),
+        )
+
+        FanChartAxisFooter(
+            startAge = visiblePoints.first().age,
+            endAge = visiblePoints.last().age,
+            retireAge = result.input.targetRetirementAge,
+            freedomAge = result.coastFreedomAge,
+        )
+    }
+}
+
+@Composable
+private fun FanChartTopHint(
+    yPeak: Double,
+    zoomFactor: Float,
+    crashAge: Int,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Peak ${formatCompactUsd(yPeak)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = if (zoomFactor > 1.05f) {
+                "Zoom ${String.format(Locale.US, "%.1fx", zoomFactor)} · Drag crash marker"
+            } else {
+                "Drag or tap to move Crash Year (Age $crashAge)"
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun FanChartAxisFooter(
+    startAge: Int,
+    endAge: Int,
+    retireAge: Int,
+    freedomAge: Int,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = "Age $startAge",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = "Retire $retireAge · Freedom $freedomAge",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = "Age $endAge",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun FanChartCanvasBody(
+    visiblePoints: List<YearlyProjectionPoint>,
+    minAge: Int,
+    maxAge: Int,
+    yPeak: Double,
+    targetRetirementAge: Int,
+    crashAge: Int,
+    chartDescription: String,
+    canvasWidthPx: Float,
+    onCanvasWidthChanged: (Float) -> Unit,
+    onZoomFactorChanged: (Float) -> Unit,
+    onCrashAgeScrub: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val coastLineColor = MaterialTheme.colorScheme.tertiary
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val retireColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Box(
+        modifier = modifier
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = RoundedCornerShape(14.dp),
             )
-            Text(
-                text = if (zoomFactor > 1.05f) {
-                    "Zoom ${String.format(Locale.US, "%.1fx", zoomFactor)} · Drag crash marker"
-                } else {
-                    "Drag or tap to move Crash Year (Age ${result.input.crashAge})"
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .background(
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shape = RoundedCornerShape(14.dp),
-                )
-                .padding(horizontal = 10.dp, vertical = 10.dp)
-                .onSizeChanged { canvasWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                .pointerInput(visiblePoints.first().age, visiblePoints.last().age) {
-                    detectTapGestures { offset ->
-                        val age = xToAge(
-                            x = offset.x,
-                            width = canvasWidthPx,
-                            startAge = visiblePoints.first().age,
-                            endAge = visiblePoints.last().age,
-                        ).coerceIn(minAge, maxAge)
-                        if (age != lastHapticAge) {
-                            lastHapticAge = age
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        onCrashAgeScrub(age)
-                    }
-                }
-                .pointerInput(visiblePoints.first().age, visiblePoints.last().age) {
-                    detectHorizontalDragGestures { change, _ ->
-                        change.consume()
-                        val age = xToAge(
-                            x = change.position.x,
-                            width = canvasWidthPx,
-                            startAge = visiblePoints.first().age,
-                            endAge = visiblePoints.last().age,
-                        ).coerceIn(minAge, maxAge)
-                        if (age != lastHapticAge) {
-                            lastHapticAge = age
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onCrashAgeScrub(age)
-                        }
-                    }
-                }
-                .pointerInput(Unit) {
-                    detectTransformGestures { _, _, zoom, _ ->
-                        if (zoom != 1f) {
-                            zoomFactor = (zoomFactor * zoom).coerceIn(1f, 2.8f)
-                        }
-                    }
-                }
-                .semantics { contentDescription = chartDescription }
-                .testTag("sequence_fan_chart"),
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                if (w <= 0f || h <= 0f) return@Canvas
-
-                // Horizontal actuarial gridlines (25%, 50%, 75%)
-                for (frac in listOf(0.25f, 0.5f, 0.75f)) {
-                    val y = h * frac
-                    drawLine(
-                        color = gridColor.copy(alpha = 0.55f),
-                        start = Offset(0f, y),
-                        end = Offset(w, y),
-                        strokeWidth = 1.dp.toPx(),
-                    )
-                }
-
-                val stepX = w / (visiblePoints.size - 1).coerceAtLeast(1)
-
-                // P10..P90 outer confidence band
-                val outerBand = buildBandPath(
-                    points = visiblePoints,
-                    stepX = stepX,
-                    height = h,
-                    yPeak = yPeak,
-                    upperSelector = { it.p90Real },
-                    lowerSelector = { it.p10Real },
-                )
-                drawPath(
-                    path = outerBand,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.16f),
-                            primaryColor.copy(alpha = 0.04f),
-                        ),
-                    ),
-                )
-
-                // P25..P75 inner confidence band
-                val innerBand = buildBandPath(
-                    points = visiblePoints,
-                    stepX = stepX,
-                    height = h,
-                    yPeak = yPeak,
-                    upperSelector = { it.p75Real },
-                    lowerSelector = { it.p25Real },
-                )
-                drawPath(
-                    path = innerBand,
-                    color = primaryColor.copy(alpha = 0.22f),
-                )
-
-                // Coast-FIRE target curve (dashed tertiary line)
-                val coastPath = buildLinePath(
-                    points = visiblePoints,
-                    stepX = stepX,
-                    height = h,
-                    yPeak = yPeak,
-                    selector = { it.coastCurveReal },
-                )
-                drawPath(
-                    path = coastPath,
-                    color = coastLineColor,
-                    style = Stroke(
-                        width = 1.8.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
-                    ),
-                )
-
-                // P50 Median trajectory (solid emerald stroke)
-                val medianPath = buildLinePath(
-                    points = visiblePoints,
-                    stepX = stepX,
-                    height = h,
-                    yPeak = yPeak,
-                    selector = { it.p50Real },
-                )
-                drawPath(
-                    path = medianPath,
-                    color = primaryColor,
-                    style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
-                )
-
-                // Retirement Age dashed vertical marker
-                val retireIdx = visiblePoints.indexOfFirst { it.age == result.input.targetRetirementAge }
-                if (retireIdx >= 0) {
-                    val rx = retireIdx * stepX
-                    drawLine(
-                        color = retireColor.copy(alpha = 0.6f),
-                        start = Offset(rx, 0f),
-                        end = Offset(rx, h),
-                        strokeWidth = 1.2.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f),
-                    )
-                }
-
-                // Draggable Bear-Market Crash Year marker
-                val crashIdx = visiblePoints.indexOfFirst { it.age == result.input.crashAge }
-                if (crashIdx >= 0) {
-                    val cx = crashIdx * stepX
-                    val cy = valueToY(visiblePoints[crashIdx].p50Real, h, yPeak)
-                    drawLine(
-                        color = crashColor,
-                        start = Offset(cx, 0f),
-                        end = Offset(cx, h),
-                        strokeWidth = 2.4.dp.toPx(),
-                    )
-                    drawCircle(
-                        color = Color.White,
-                        radius = 8.dp.toPx(),
-                        center = Offset(cx, cy),
-                    )
-                    drawCircle(
-                        color = crashColor,
-                        radius = 6.dp.toPx(),
-                        center = Offset(cx, cy),
-                    )
+            .padding(horizontal = 10.dp, vertical = 10.dp)
+            .onSizeChanged { onCanvasWidthChanged(it.width.toFloat().coerceAtLeast(1f)) }
+            .pointerInput(visiblePoints.first().age, visiblePoints.last().age) {
+                detectTapGestures { offset ->
+                    val age = xToAge(
+                        x = offset.x,
+                        width = canvasWidthPx,
+                        startAge = visiblePoints.first().age,
+                        endAge = visiblePoints.last().age,
+                    ).coerceIn(minAge, maxAge)
+                    onCrashAgeScrub(age)
                 }
             }
+            .pointerInput(visiblePoints.first().age, visiblePoints.last().age) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    val age = xToAge(
+                        x = change.position.x,
+                        width = canvasWidthPx,
+                        startAge = visiblePoints.first().age,
+                        endAge = visiblePoints.last().age,
+                    ).coerceIn(minAge, maxAge)
+                    onCrashAgeScrub(age)
+                }
+            }
+            .pointerInput(Unit) {
+                detectTransformGestures { _, _, zoom, _ ->
+                    if (zoom != 1f) onZoomFactorChanged(zoom)
+                }
+            }
+            .semantics { contentDescription = chartDescription }
+            .testTag("sequence_fan_chart"),
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawSequenceFanChart(
+                visiblePoints = visiblePoints,
+                yPeak = yPeak,
+                targetRetirementAge = targetRetirementAge,
+                crashAge = crashAge,
+                primaryColor = primaryColor,
+                coastLineColor = coastLineColor,
+                gridColor = gridColor,
+                retireColor = retireColor,
+            )
         }
+    }
+}
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "Age ${visiblePoints.first().age}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "Retire ${result.input.targetRetirementAge} · Freedom ${result.coastFreedomAge}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = "Age ${visiblePoints.last().age}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSequenceFanChart(
+    visiblePoints: List<YearlyProjectionPoint>,
+    yPeak: Double,
+    targetRetirementAge: Int,
+    crashAge: Int,
+    primaryColor: Color,
+    coastLineColor: Color,
+    gridColor: Color,
+    retireColor: Color,
+) {
+    val w = size.width
+    val h = size.height
+    if (w <= 0f || h <= 0f) return
+
+    for (frac in listOf(0.25f, 0.5f, 0.75f)) {
+        val y = h * frac
+        drawLine(
+            color = gridColor.copy(alpha = 0.55f),
+            start = Offset(0f, y),
+            end = Offset(w, y),
+            strokeWidth = 1.dp.toPx(),
+        )
+    }
+
+    val stepX = w / (visiblePoints.size - 1).coerceAtLeast(1)
+    val outerBand = buildBandPath(visiblePoints, stepX, h, yPeak, { it.p90Real }, { it.p10Real })
+    drawPath(
+        path = outerBand,
+        brush = Brush.verticalGradient(
+            colors = listOf(primaryColor.copy(alpha = 0.16f), primaryColor.copy(alpha = 0.04f)),
+        ),
+    )
+
+    val innerBand = buildBandPath(visiblePoints, stepX, h, yPeak, { it.p75Real }, { it.p25Real })
+    drawPath(path = innerBand, color = primaryColor.copy(alpha = 0.22f))
+
+    val coastPath = buildLinePath(visiblePoints, stepX, h, yPeak) { it.coastCurveReal }
+    drawPath(
+        path = coastPath,
+        color = coastLineColor,
+        style = Stroke(
+            width = 1.8.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
+        ),
+    )
+
+    val medianPath = buildLinePath(visiblePoints, stepX, h, yPeak) { it.p50Real }
+    drawPath(
+        path = medianPath,
+        color = primaryColor,
+        style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
+    )
+
+    val retireIdx = visiblePoints.indexOfFirst { it.age == targetRetirementAge }
+    if (retireIdx >= 0) {
+        val rx = retireIdx * stepX
+        drawLine(
+            color = retireColor.copy(alpha = 0.6f),
+            start = Offset(rx, 0f),
+            end = Offset(rx, h),
+            strokeWidth = 1.2.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f),
+        )
+    }
+
+    val crashIdx = visiblePoints.indexOfFirst { it.age == crashAge }
+    if (crashIdx >= 0) {
+        val cx = crashIdx * stepX
+        val cy = valueToY(visiblePoints[crashIdx].p50Real, h, yPeak)
+        drawLine(
+            color = CrashMarkerAmber,
+            start = Offset(cx, 0f),
+            end = Offset(cx, h),
+            strokeWidth = 2.4.dp.toPx(),
+        )
+        drawCircle(color = Color.White, radius = 8.dp.toPx(), center = Offset(cx, cy))
+        drawCircle(color = CrashMarkerAmber, radius = 6.dp.toPx(), center = Offset(cx, cy))
     }
 }
 

@@ -101,43 +101,58 @@ private fun CoastRunwayWidgetContent(
             backgroundColor = trackColor,
         )
         Spacer(modifier = GlanceModifier.height(10.dp))
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text(
-                    text = "Freedom Date",
-                    style = TextStyle(color = inkMuted, fontSize = 11.sp),
-                )
-                Text(
-                    text = "Age ${state.widgetFreedomAge} · ${state.widgetFreedomYear}",
-                    style = TextStyle(
-                        color = inkPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                )
-            }
-            Spacer(modifier = GlanceModifier.defaultWeight())
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = "Safe Draw",
-                    style = TextStyle(color = inkMuted, fontSize = 11.sp),
-                )
-                Text(
-                    text = String.format(
-                        Locale.US,
-                        "$%,d/mo",
-                        state.widgetSafeMonthlyDraw.roundToInt(),
-                    ),
-                    style = TextStyle(
-                        color = ochreAccent,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                )
-            }
+        WidgetFooterMetrics(
+            state = state,
+            inkPrimary = inkPrimary,
+            inkMuted = inkMuted,
+            ochreAccent = ochreAccent,
+        )
+    }
+}
+
+@Composable
+private fun WidgetFooterMetrics(
+    state: UserPreferencesState,
+    inkPrimary: ColorProvider,
+    inkMuted: ColorProvider,
+    ochreAccent: ColorProvider,
+) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(
+                text = "Freedom Date",
+                style = TextStyle(color = inkMuted, fontSize = 11.sp),
+            )
+            Text(
+                text = "Age ${state.widgetFreedomAge} · ${state.widgetFreedomYear}",
+                style = TextStyle(
+                    color = inkPrimary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+        }
+        Spacer(modifier = GlanceModifier.defaultWeight())
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "Safe Draw",
+                style = TextStyle(color = inkMuted, fontSize = 11.sp),
+            )
+            Text(
+                text = String.format(
+                    Locale.US,
+                    "$%,d/mo",
+                    state.widgetSafeMonthlyDraw.roundToInt(),
+                ),
+                style = TextStyle(
+                    color = ochreAccent,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
         }
     }
 }

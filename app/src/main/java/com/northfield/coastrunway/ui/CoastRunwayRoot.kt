@@ -145,90 +145,113 @@ fun CoastRunwayRoot(
         darkTheme = useDarkTheme,
         dynamicColor = state.preferences.dynamicColorEnabled,
     ) {
-        Surface(
+        CoastRunwayScaffoldSurface(
+            state = state,
+            snackbarHostState = snackbarHostState,
+            viewModel = viewModel,
+            onPickPdf = { pdfPickerLauncher.launch(arrayOf("application/pdf")) },
+            onPickImage = {
+                photoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+            onSaveCsv = { saveCsvLauncher.launch("coastrunway-schedule.csv") },
+            onSaveJson = { saveJsonLauncher.launch("coastrunway-backup.json") },
+            onImportJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
+        )
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun CoastRunwayScaffoldSurface(
+    state: CoastRunwayUiState,
+    snackbarHostState: SnackbarHostState,
+    viewModel: CoastRunwayViewModel,
+    onPickPdf: () -> Unit,
+    onPickImage: () -> Unit,
+    onSaveCsv: () -> Unit,
+    onSaveJson: () -> Unit,
+    onImportJson: () -> Unit,
+) {
+    val context = LocalContext.current
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics { testTagsAsResourceId = true }
+            .testTag("coastrunway_root"),
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .semantics { testTagsAsResourceId = true }
-                .testTag("coastrunway_root"),
-            color = MaterialTheme.colorScheme.background,
-        ) {
-            Scaffold(
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+        ) { innerPadding ->
+            WorkbenchLayout(
+                state = state,
+                onOpenSheet = viewModel::openSheet,
+                onSetCanvasMode = viewModel::setCanvasViewMode,
+                onCrashAgeScrub = { age ->
+                    viewModel.updateSimulationInput { it.copy(crashAge = age) }
+                },
+                onSelectDockTab = viewModel::selectDockTab,
+                onUpdateInput = viewModel::updateSimulationInput,
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-            ) { innerPadding ->
-                WorkbenchLayout(
-                    state = state,
-                    onOpenSheet = viewModel::openSheet,
-                    onSetCanvasMode = viewModel::setCanvasViewMode,
-                    onCrashAgeScrub = { age ->
-                        viewModel.updateSimulationInput { it.copy(crashAge = age) }
-                    },
-                    onSelectDockTab = viewModel::selectDockTab,
-                    onUpdateInput = viewModel::updateSimulationInput,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                )
-            }
-
-            WorkbenchSheetHost(
-                state = state,
-                onDismiss = viewModel::closeSheet,
-                onOpenSheet = viewModel::openSheet,
-                onApplyFireMode = viewModel::applyFireMode,
-                onPickBrokerageImage = {
-                    photoPickerLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
-                },
-                onPickBrokeragePdf = {
-                    pdfPickerLauncher.launch(arrayOf("application/pdf"))
-                },
-                onParseSampleStatement = viewModel::parseSampleBrokerageStatement,
-                onApplyAllocation = viewModel::applyParsedAllocation,
-                onShareCsv = {
-                    shareTextOrCsv(
-                        context = context,
-                        filename = "coastrunway-schedule.csv",
-                        mimeType = "text/csv",
-                        content = viewModel.buildCsvExportText(),
-                    )
-                },
-                onSaveCsv = { saveCsvLauncher.launch("coastrunway-schedule.csv") },
-                onShareSummary = {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "CoastRunway Projection")
-                        putExtra(Intent.EXTRA_TEXT, viewModel.buildPlainTextExport())
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share Runway Summary"))
-                },
-                onExportProPdf = {
-                    viewModel.generateProPdfReport { pdfFile ->
-                        shareFile(context, pdfFile, "application/pdf", "Share CoastRunway PDF Report")
-                    }
-                },
-                onSaveBackupJson = { saveJsonLauncher.launch("coastrunway-backup.json") },
-                onImportBackupJson = { importJsonLauncher.launch(arrayOf("application/json", "*/*")) },
-                onPurchaseProduct = viewModel::launchProPurchase,
-                onRestorePurchases = viewModel::restorePurchases,
-                onToggleProPreview = viewModel::setProPreviewEnabled,
-                onSignInGoogle = {
-                    val activityContext = context as? Activity ?: context
-                    viewModel.signInGoogle(activityContext)
-                },
-                onSignOutGoogle = viewModel::signOutGoogle,
-                onSyncCloud = viewModel::syncToCloud,
-                onRestoreCloud = viewModel::restoreFromCloud,
-                onToggleDynamicColor = viewModel::setDynamicColorEnabled,
-                onSetThemePreference = viewModel::setThemePreference,
-                onSelectScenario = viewModel::selectScenario,
-                onSaveScenario = viewModel::saveCurrentScenario,
-                onDeleteScenario = viewModel::deleteScenario,
+                    .padding(innerPadding),
             )
         }
+
+        WorkbenchSheetHost(
+            state = state,
+            onDismiss = viewModel::closeSheet,
+            onOpenSheet = viewModel::openSheet,
+            onApplyFireMode = viewModel::applyFireMode,
+            onPickBrokerageImage = onPickImage,
+            onPickBrokeragePdf = onPickPdf,
+            onParseSampleStatement = viewModel::parseSampleBrokerageStatement,
+            onApplyAllocation = viewModel::applyParsedAllocation,
+            onShareCsv = {
+                shareTextOrCsv(
+                    context = context,
+                    filename = "coastrunway-schedule.csv",
+                    mimeType = "text/csv",
+                    content = viewModel.buildCsvExportText(),
+                )
+            },
+            onSaveCsv = onSaveCsv,
+            onShareSummary = {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "CoastRunway Projection")
+                    putExtra(Intent.EXTRA_TEXT, viewModel.buildPlainTextExport())
+                }
+                context.startActivity(Intent.createChooser(shareIntent, "Share Runway Summary"))
+            },
+            onExportProPdf = {
+                viewModel.generateProPdfReport { pdfFile ->
+                    shareFile(context, pdfFile, "application/pdf", "Share CoastRunway PDF Report")
+                }
+            },
+            onSaveBackupJson = onSaveJson,
+            onImportBackupJson = onImportJson,
+            onPurchaseProduct = viewModel::launchProPurchase,
+            onRestorePurchases = viewModel::restorePurchases,
+            onToggleProPreview = viewModel::setProPreviewEnabled,
+            onSignInGoogle = {
+                val activityContext = context as? Activity ?: context
+                viewModel.signInGoogle(activityContext)
+            },
+            onSignOutGoogle = viewModel::signOutGoogle,
+            onSyncCloud = viewModel::syncToCloud,
+            onRestoreCloud = viewModel::restoreFromCloud,
+            onToggleDynamicColor = viewModel::setDynamicColorEnabled,
+            onSetThemePreference = viewModel::setThemePreference,
+            onSelectScenario = viewModel::selectScenario,
+            onSaveScenario = viewModel::saveCurrentScenario,
+            onDeleteScenario = viewModel::deleteScenario,
+        )
     }
 }
 
@@ -239,7 +262,8 @@ private fun WorkbenchLayout(
     onSetCanvasMode: (CanvasViewMode) -> Unit,
     onCrashAgeScrub: (Int) -> Unit,
     onSelectDockTab: (DockTab) -> Unit,
-    onUpdateInput: ((com.northfield.coastrunway.domain.SimulationInput) -> com.northfield.coastrunway.domain.SimulationInput) -> Unit,
+    onUpdateInput: ((com.northfield.coastrunway.domain.SimulationInput) ->
+    com.northfield.coastrunway.domain.SimulationInput) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier) {
@@ -396,8 +420,10 @@ private fun SimulationKpiStrip(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("kpi_freedom_headline"),
                 )
+                val targetTxt = formatCompactUsd(res.coastFireTargetToday)
+                val drawTxt = formatUsdWhole(res.safeMonthlyDrawAtRetirement)
                 Text(
-                    text = "Target ${formatCompactUsd(res.coastFireTargetToday)} · Draw ${formatUsdWhole(res.safeMonthlyDrawAtRetirement)}/mo",
+                    text = "Target $targetTxt · Draw $drawTxt/mo",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -405,39 +431,7 @@ private fun SimulationKpiStrip(
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Column(
-                horizontalAlignment = Alignment.End,
-                modifier = Modifier
-                    .background(
-                        color = if (res.survivalOddsPct >= 85.0) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                    )
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                    .testTag("kpi_survival_badge"),
-            ) {
-                Text(
-                    text = String.format(Locale.US, "%.1f%%", res.survivalOddsPct),
-                    style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
-                    color = if (res.survivalOddsPct >= 85.0) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    },
-                )
-                Text(
-                    text = "Survival",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (res.survivalOddsPct >= 85.0) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    },
-                )
-            }
+            SurvivalBadge(survivalOddsPct = res.survivalOddsPct)
         }
 
         Row(
@@ -472,6 +466,39 @@ private fun SimulationKpiStrip(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SurvivalBadge(survivalOddsPct: Double) {
+    val healthy = survivalOddsPct >= 85.0
+    val containerColor = if (healthy) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val contentColor = if (healthy) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    Column(
+        horizontalAlignment = Alignment.End,
+        modifier = Modifier
+            .background(color = containerColor, shape = RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .testTag("kpi_survival_badge"),
+    ) {
+        Text(
+            text = String.format(Locale.US, "%.1f%%", survivalOddsPct),
+            style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
+            color = contentColor,
+        )
+        Text(
+            text = "Survival",
+            style = MaterialTheme.typography.labelSmall,
+            color = contentColor,
+        )
     }
 }
 

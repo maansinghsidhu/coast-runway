@@ -68,7 +68,9 @@ class CloudSyncRepository(
     suspend fun signInWithGoogle(activityContext: Context): Boolean {
         if (FirebaseApp.getApps(appContext).isEmpty()) {
             _state.update {
-                it.copy(statusMessage = "Cloud sync is disabled in offline preview builds without google-services.json.")
+                it.copy(
+                    statusMessage = "Cloud sync is disabled offline without google-services.json.",
+                )
             }
             return false
         }
@@ -194,7 +196,7 @@ class CloudSyncRepository(
                 it.copy(
                     isBusy = false,
                     lastSyncEpochMs = now,
-                    statusMessage = "Synced ${scenarios.size} scenarios to Firestore (${BuildConfig.FIRESTORE_DATABASE_ID}).",
+                    statusMessage = "Synced ${scenarios.size} scenarios (${BuildConfig.FIRESTORE_DATABASE_ID}).",
                 )
             }
             true

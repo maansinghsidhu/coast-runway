@@ -208,7 +208,7 @@ class BillingEntitlementRepository(
         if (!billingClient.isReady || details == null) {
             _state.update {
                 it.copy(
-                    statusMessage = "Play Store product catalog is offline. Use Pro Preview below to test Pro features.",
+                    statusMessage = "Play Store catalog is offline. Use Pro Preview to test Pro features.",
                 )
             }
             return
@@ -235,10 +235,15 @@ class BillingEntitlementRepository(
             preferencesRepository.setProPreviewEnabled(enabled)
             _state.update { current ->
                 val tier = if (current.hasPlayProPurchase || enabled) AppTier.PRO else AppTier.FREE
+                val msg = if (enabled) {
+                    "Pro Preview enabled for offline evaluation."
+                } else {
+                    "Switched to Free Tier."
+                }
                 current.copy(
                     proPreviewEnabled = enabled,
                     tier = tier,
-                    statusMessage = if (enabled) "Pro Preview enabled for offline evaluation." else "Switched to Free Tier.",
+                    statusMessage = msg,
                 )
             }
         }

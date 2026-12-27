@@ -121,27 +121,9 @@ private fun CoastInputsPanel(
     input: SimulationInput,
     onUpdateInput: ((SimulationInput) -> SimulationInput) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        FireMode.entries.forEach { mode ->
-            val label = when (mode) {
-                FireMode.COAST -> "Coast"
-                FireMode.BARISTA -> "Barista"
-                FireMode.FULL_FIRE -> "Full FIRE"
-            }
-            FilterChip(
-                selected = input.fireMode == mode,
-                onClick = { onUpdateInput { it.copy(fireMode = mode) } },
-                label = { Text(label, maxLines = 1) },
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .testTag("mode_chip_${mode.name.lowercase(Locale.US)}"),
-            )
-        }
-    }
+    FireModeSelectorRow(selectedMode = input.fireMode, onSelectMode = { mode ->
+        onUpdateInput { it.copy(fireMode = mode) }
+    })
 
     ParameterStepperRow(
         label = "Current Portfolio",
@@ -214,6 +196,34 @@ private fun CoastInputsPanel(
             onUpdateInput { it.copy(expectedNominalReturnPct = it.expectedNominalReturnPct + delta) }
         },
     )
+}
+
+@Composable
+private fun FireModeSelectorRow(
+    selectedMode: FireMode,
+    onSelectMode: (FireMode) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FireMode.entries.forEach { mode ->
+            val label = when (mode) {
+                FireMode.COAST -> "Coast"
+                FireMode.BARISTA -> "Barista"
+                FireMode.FULL_FIRE -> "Full FIRE"
+            }
+            FilterChip(
+                selected = selectedMode == mode,
+                onClick = { onSelectMode(mode) },
+                label = { Text(label, maxLines = 1) },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .testTag("mode_chip_${mode.name.lowercase(Locale.US)}"),
+            )
+        }
+    }
 }
 
 @Composable

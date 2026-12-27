@@ -84,7 +84,10 @@ class RetirementSimulatorTest {
 
         assertEquals(first.survivalOddsPct, second.survivalOddsPct, 0.0001)
         assertEquals(first.medianTerminalWealth, second.medianTerminalWealth, 0.01)
-        assertTrue("Expected compute time < 250ms, got ${first.computeTimeMicros}us", first.computeTimeMicros < 250_000L)
+        assertTrue(
+            "Expected compute time < 250ms, got ${first.computeTimeMicros}us",
+            first.computeTimeMicros < 250_000L,
+        )
     }
 
     @Test

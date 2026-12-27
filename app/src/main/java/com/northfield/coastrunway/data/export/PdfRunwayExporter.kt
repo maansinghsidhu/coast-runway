@@ -68,8 +68,9 @@ object PdfRunwayExporter {
         var y = 60f
         canvas.drawText("CoastRunway · Actuarial Retirement Runway", MARGIN_X, y, headerPaint)
         y += 22f
+        val guardText = if (result.input.guardrailsEnabled) "Guyton-Klinger ON" else "Fixed SWR"
         canvas.drawText(
-            "Scenario: ${result.input.name}  |  Mode: ${result.input.fireMode.name}  |  Guardrails: ${if (result.input.guardrailsEnabled) "Guyton-Klinger ON" else "Fixed SWR"}",
+            "Scenario: ${result.input.name} | Mode: ${result.input.fireMode.name} | $guardText",
             MARGIN_X,
             y,
             subtitlePaint,
@@ -82,10 +83,26 @@ object PdfRunwayExporter {
             String.format(Locale.US, "Coast-FIRE Progress       : %.1f%%", result.coastProgressPct),
             String.format(Locale.US, "Coast-FIRE Target Today   : $%,.0f", result.coastFireTargetToday),
             String.format(Locale.US, "Full FIRE Number          : $%,.0f", result.fullFireNumber),
-            String.format(Locale.US, "Freedom Age / Year        : Age %d (%d)", result.coastFreedomAge, result.coastFreedomYear),
+            String.format(
+                Locale.US,
+                "Freedom Age / Year        : Age %d (%d)",
+                result.coastFreedomAge,
+                result.coastFreedomYear,
+            ),
             String.format(Locale.US, "Safe Monthly Draw         : $%,.0f / mo", result.safeMonthlyDrawAtRetirement),
-            String.format(Locale.US, "1,000-Path Survival Odds  : %.1f%% (No Crash: %.1f%%)", result.survivalOddsPct, result.baselineSurvivalOddsNoCrashPct),
-            String.format(Locale.US, "Crash Stress Marker       : Age %d (-%.0f%% over %d yr)", result.input.crashAge, result.input.crashDepthPct, result.input.crashRecoveryYears),
+            String.format(
+                Locale.US,
+                "1,000-Path Survival Odds  : %.1f%% (No Crash: %.1f%%)",
+                result.survivalOddsPct,
+                result.baselineSurvivalOddsNoCrashPct,
+            ),
+            String.format(
+                Locale.US,
+                "Crash Stress Marker       : Age %d (-%.0f%% / %d yr)",
+                result.input.crashAge,
+                result.input.crashDepthPct,
+                result.input.crashRecoveryYears,
+            ),
             String.format(Locale.US, "Real Return (Net)         : %.2f%% / yr", result.realReturnPct),
             String.format(Locale.US, "Median Terminal Wealth    : $%,.0f", result.medianTerminalWealth),
             String.format(Locale.US, "P10 Adverse Terminal      : $%,.0f", result.p10TerminalWealth),

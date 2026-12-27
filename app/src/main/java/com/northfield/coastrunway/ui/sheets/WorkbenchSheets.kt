@@ -192,7 +192,7 @@ private fun CompareMatrixContent(
     if (!isPro) {
         ProLockBanner(
             featureTitle = "Unlock Full Side-by-Side Comparison Matrix",
-            detail = "Compare target portfolio, freedom age, survival odds & safe monthly draw across all three FIRE paths.",
+            detail = "Compare target portfolio, freedom age, survival & monthly draw across all paths.",
             onUpgradeClick = onOpenPro,
         )
     }
@@ -276,7 +276,7 @@ private fun BrokerageAiSheetContent(
         modifier = Modifier.testTag("ai_sheet_title"),
     )
     Text(
-        text = "Extract asset weights, fund expense ratios & dividend yield from a PDF or brokerage screenshot with zero storage permissions.",
+        text = "Extract asset weights, fund expense ratios & dividend yield from a PDF or screenshot.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -284,7 +284,7 @@ private fun BrokerageAiSheetContent(
     if (!isPro) {
         ProLockBanner(
             featureTitle = "Pro AI Brokerage Import",
-            detail = "Uses Firebase AI Logic (gemini-2.5-flash) to map ETFs, bonds, expense ratios & dividends directly into your sequence simulator.",
+            detail = "Uses Firebase AI Logic (gemini-2.5-flash) to map ETFs, bonds & fees into your simulator.",
             onUpgradeClick = onOpenPro,
         )
         return
@@ -328,6 +328,19 @@ private fun BrokerageAiSheetContent(
         Text("Run Offline Sample Statement Parse")
     }
 
+    AiParseResultSection(
+        aiState = aiState,
+        onParseSample = onParseSample,
+        onApplyAllocation = onApplyAllocation,
+    )
+}
+
+@Composable
+private fun AiParseResultSection(
+    aiState: AiParseUiState,
+    onParseSample: () -> Unit,
+    onApplyAllocation: (ParsedBrokerageAllocation) -> Unit,
+) {
     when (aiState) {
         AiParseUiState.Idle -> Unit
         AiParseUiState.Loading -> {
@@ -362,6 +375,11 @@ private fun BrokerageAiSheetContent(
         }
         is AiParseUiState.Success -> {
             val alloc = aiState.allocation
+            val modeLabel = if (aiState.usedOfflineFallback) {
+                "Offline preview sample"
+            } else {
+                "Parsed via Gemini 2.5 Flash"
+            }
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -371,7 +389,7 @@ private fun BrokerageAiSheetContent(
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(alloc.institutionName, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = if (aiState.usedOfflineFallback) "Offline preview sample" else "Parsed via Gemini 2.5 Flash",
+                        text = modeLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -518,12 +536,13 @@ private fun ProStudioSheetContent(
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.testTag("pro_studio_title"),
     )
+    val studioDescription = if (state.isPro) {
+        "Pro active — AI parser, comparison matrix, PDF reports & cloud backup unlocked."
+    } else {
+        "Free tier stays ad-free & offline forever. Upgrade for AI parsing, PDF reports & cloud sync."
+    }
     Text(
-        text = if (state.isPro) {
-            "Pro active — AI statement parser, comparison matrix, PDF reports & cloud backup unlocked."
-        } else {
-            "Free tier stays 100% ad-free & offline forever. Upgrade for Gemini AI statement parsing, multi-scenario comparison, PDF reports & encrypted cloud sync."
-        },
+        text = studioDescription,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -575,8 +594,41 @@ private fun ProStudioSheetContent(
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-    Text("Optional Cloud Sync (Tenant ${BuildConfig.FIREBASE_TENANT_ID})", style = MaterialTheme.typography.titleMedium)
+    CloudSyncSection(
+        state = state,
+        onSignInGoogle = onSignInGoogle,
+        onSignOutGoogle = onSignOutGoogle,
+        onSyncCloud = onSyncCloud,
+        onRestoreCloud = onRestoreCloud,
+    )
+
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+    AppearanceSection(
+        state = state,
+        onToggleDynamicColor = onToggleDynamicColor,
+        onSetThemePreference = onSetThemePreference,
+    )
+}
+
+@Composable
+private fun CloudSyncSection(
+    state: CoastRunwayUiState,
+    onSignInGoogle: () -> Unit,
+    onSignOutGoogle: () -> Unit,
+    onSyncCloud: () -> Unit,
+    onRestoreCloud: () -> Unit,
+) {
+    Text(
+        text = "Optional Cloud Sync (Tenant ${BuildConfig.FIREBASE_TENANT_ID})",
+        style = MaterialTheme.typography.titleMedium,
+    )
     if (state.cloudSync.signedInUid == null) {
+        val signInLabel = if (state.cloudSync.isFirebaseAvailable) {
+            "Sign in with Google (Optional)"
+        } else {
+            "Cloud Sync Offline Preview"
+        }
         OutlinedButton(
             onClick = onSignInGoogle,
             enabled = !state.cloudSync.isBusy,
@@ -585,7 +637,7 @@ private fun ProStudioSheetContent(
                 .heightIn(min = 48.dp)
                 .testTag("google_signin_btn"),
         ) {
-            Text(if (state.cloudSync.isFirebaseAvailable) "Sign in with Google (Optional)" else "Cloud Sync Offline Preview")
+            Text(signInLabel)
         }
     } else {
         Text(
@@ -617,9 +669,14 @@ private fun ProStudioSheetContent(
             Text("Sign Out")
         }
     }
+}
 
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
+@Composable
+private fun AppearanceSection(
+    state: CoastRunwayUiState,
+    onToggleDynamicColor: (Boolean) -> Unit,
+    onSetThemePreference: (ThemePreference) -> Unit,
+) {
     Text("Appearance", style = MaterialTheme.typography.titleMedium)
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -664,7 +721,10 @@ private fun OfferingCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Text(offering.title, style = MaterialTheme.typography.titleSmall)
                     if (offering.isBestValue) {
                         Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
@@ -733,51 +793,76 @@ private fun ScenarioPickerSheetContent(
     }
 
     state.savedScenarios.forEach { scenario ->
-        val isActive = scenario.id == state.activeInput.id
-        Card(
-            onClick = { onSelectScenario(scenario) },
+        ScenarioItemCard(
+            scenario = scenario,
+            isActive = scenario.id == state.activeInput.id,
+            canDelete = state.savedScenarios.size > 1,
+            onSelect = { onSelectScenario(scenario) },
+            onDelete = { onDeleteScenario(scenario.id) },
+        )
+    }
+}
+
+@Composable
+private fun ScenarioItemCard(
+    scenario: com.northfield.coastrunway.domain.SimulationInput,
+    isActive: Boolean,
+    canDelete: Boolean,
+    onSelect: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(
+        onClick = onSelect,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("scenario_item_${scenario.id}"),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isActive) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("scenario_item_${scenario.id}"),
-            colors = CardDefaults.cardColors(
-                containerColor = if (isActive) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
-            ),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(scenario.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (isActive) {
-                            Icon(
-                                Icons.Default.CheckCircle,
-                                contentDescription = "Active",
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Text(
-                        text = "${scenario.fireMode.name} · ${formatCompactUsd(scenario.currentPortfolio)} · Retire ${scenario.targetRetirementAge}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = scenario.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                }
-                if (state.savedScenarios.size > 1) {
-                    IconButton(
-                        onClick = { onDeleteScenario(scenario.id) },
-                        modifier = Modifier.testTag("delete_scenario_${scenario.id}"),
-                    ) {
-                        Icon(Icons.Default.DeleteOutline, contentDescription = "Delete ${scenario.name}")
+                    if (isActive) {
+                        Icon(
+                            Icons.Default.CheckCircle,
+                            contentDescription = "Active",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
                     }
+                }
+                val portfolioLabel = formatCompactUsd(scenario.currentPortfolio)
+                Text(
+                    text = "${scenario.fireMode.name} · $portfolioLabel · Retire ${scenario.targetRetirementAge}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (canDelete) {
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.testTag("delete_scenario_${scenario.id}"),
+                ) {
+                    Icon(Icons.Default.DeleteOutline, contentDescription = "Delete ${scenario.name}")
                 }
             }
         }
