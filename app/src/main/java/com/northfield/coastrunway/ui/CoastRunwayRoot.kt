@@ -55,12 +55,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.northfield.coastrunway.R
 import com.northfield.coastrunway.data.preferences.ThemePreference
 import com.northfield.coastrunway.domain.SimulationInput
 import com.northfield.coastrunway.ui.canvas.SequenceFanChartCanvas
@@ -355,7 +357,7 @@ private fun ActuarialHeaderBar(
                     modifier = Modifier.padding(end = 4.dp),
                 ) {
                     Text(
-                        text = "PRO",
+                        text = stringResource(R.string.badge_pro),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 4.dp),
                     )
@@ -365,25 +367,25 @@ private fun ActuarialHeaderBar(
                 onClick = { onOpenSheet(WorkbenchSheet.COMPARE) },
                 modifier = Modifier.testTag("header_compare_btn"),
             ) {
-                Icon(Icons.Default.CompareArrows, contentDescription = "Compare FIRE Scenarios")
+                Icon(Icons.Default.CompareArrows, contentDescription = stringResource(R.string.action_compare))
             }
             IconButton(
                 onClick = { onOpenSheet(WorkbenchSheet.AI_IMPORT) },
                 modifier = Modifier.testTag("header_ai_btn"),
             ) {
-                Icon(Icons.Default.AutoAwesome, contentDescription = "AI Statement Import")
+                Icon(Icons.Default.AutoAwesome, contentDescription = stringResource(R.string.action_ai_import))
             }
             IconButton(
                 onClick = { onOpenSheet(WorkbenchSheet.EXPORT) },
                 modifier = Modifier.testTag("header_export_btn"),
             ) {
-                Icon(Icons.Default.FileDownload, contentDescription = "Export Runway")
+                Icon(Icons.Default.FileDownload, contentDescription = stringResource(R.string.action_export))
             }
             IconButton(
                 onClick = { onOpenSheet(WorkbenchSheet.PRO_STUDIO) },
                 modifier = Modifier.testTag("header_pro_btn"),
             ) {
-                Icon(Icons.Default.Tune, contentDescription = "Pro & Cloud Sync Settings")
+                Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.action_pro_studio))
             }
         }
     }
@@ -407,11 +409,11 @@ private fun SimulationKpiStrip(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                val pctTxt = String.format(Locale.US, "%.0f%%", res.coastProgressPct)
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "%.0f%% Coast · Age %d (%d)",
-                        res.coastProgressPct,
+                    text = stringResource(
+                        R.string.kpi_freedom_headline_fmt,
+                        pctTxt,
                         res.coastFreedomAge,
                         res.coastFreedomYear,
                     ),
@@ -424,7 +426,7 @@ private fun SimulationKpiStrip(
                 val targetTxt = formatCompactUsd(res.coastFireTargetToday)
                 val drawTxt = formatUsdWhole(res.safeMonthlyDrawAtRetirement)
                 Text(
-                    text = "Target $targetTxt · Draw $drawTxt/mo",
+                    text = stringResource(R.string.kpi_target_draw_fmt, targetTxt, drawTxt),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -435,40 +437,61 @@ private fun SimulationKpiStrip(
             SurvivalBadge(survivalOddsPct = res.survivalOddsPct)
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        CanvasModeToggleRow(
+            coastProgressPct = res.coastProgressPct,
+            canvasViewMode = state.canvasViewMode,
+            onSetCanvasMode = onSetCanvasMode,
+        )
+    }
+}
+
+@Composable
+private fun CanvasModeToggleRow(
+    coastProgressPct: Double,
+    canvasViewMode: CanvasViewMode,
+    onSetCanvasMode: (CanvasViewMode) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LinearProgressIndicator(
+            progress = { (coastProgressPct / 100.0).toFloat().coerceIn(0f, 1f) },
+            modifier = Modifier
+                .weight(1f)
+                .height(6.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        )
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier
+                .widthIn(min = 156.dp)
+                .heightIn(min = 48.dp),
         ) {
-            LinearProgressIndicator(
-                progress = { (res.coastProgressPct / 100.0).toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(6.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .widthIn(min = 156.dp)
-                    .heightIn(min = 48.dp),
+            SegmentedButton(
+                selected = canvasViewMode == CanvasViewMode.FAN_CHART,
+                onClick = { onSetCanvasMode(CanvasViewMode.FAN_CHART) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                modifier = Modifier.testTag("toggle_fan_chart"),
             ) {
-                SegmentedButton(
-                    selected = state.canvasViewMode == CanvasViewMode.FAN_CHART,
-                    onClick = { onSetCanvasMode(CanvasViewMode.FAN_CHART) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    modifier = Modifier.testTag("toggle_fan_chart"),
-                ) {
-                    Text("Fan", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                SegmentedButton(
-                    selected = state.canvasViewMode == CanvasViewMode.LEDGER,
-                    onClick = { onSetCanvasMode(CanvasViewMode.LEDGER) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    modifier = Modifier.testTag("toggle_ledger"),
-                ) {
-                    Text("Ledger", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Text(
+                    text = stringResource(R.string.view_fan),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            SegmentedButton(
+                selected = canvasViewMode == CanvasViewMode.LEDGER,
+                onClick = { onSetCanvasMode(CanvasViewMode.LEDGER) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                modifier = Modifier.testTag("toggle_ledger"),
+            ) {
+                Text(
+                    text = stringResource(R.string.view_ledger),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -500,7 +523,7 @@ private fun SurvivalBadge(survivalOddsPct: Double) {
             color = contentColor,
         )
         Text(
-            text = "Survival",
+            text = stringResource(R.string.label_survival),
             style = MaterialTheme.typography.labelSmall,
             color = contentColor,
         )

@@ -28,10 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.coastrunway.R
 import com.northfield.coastrunway.domain.FireMode
 import com.northfield.coastrunway.domain.SimulationInput
 import com.northfield.coastrunway.ui.DockTab
@@ -67,7 +69,7 @@ fun ParameterDock(
                 modifier = Modifier.testTag("dock_tab_coast"),
                 text = {
                     Text(
-                        text = "Coast",
+                        text = stringResource(R.string.tab_coast),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -79,7 +81,7 @@ fun ParameterDock(
                 modifier = Modifier.testTag("dock_tab_crash"),
                 text = {
                     Text(
-                        text = "Crash & SWR",
+                        text = stringResource(R.string.tab_crash_swr),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -91,7 +93,7 @@ fun ParameterDock(
                 modifier = Modifier.testTag("dock_tab_tax"),
                 text = {
                     Text(
-                        text = "Tax & Pension",
+                        text = stringResource(R.string.tab_tax_pension),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -125,7 +127,7 @@ private fun CoastInputsPanel(
     })
 
     ParameterStepperRow(
-        label = "Current Portfolio",
+        label = stringResource(R.string.label_current_portfolio),
         valueText = formatUsdWhole(input.currentPortfolio),
         value = input.currentPortfolio.toFloat(),
         range = 10_000f..2_500_000f,
@@ -138,8 +140,8 @@ private fun CoastInputsPanel(
     )
 
     ParameterStepperRow(
-        label = "Monthly Contribution",
-        valueText = "${formatUsdWhole(input.monthlyContribution)}/mo",
+        label = stringResource(R.string.label_monthly_contribution),
+        valueText = stringResource(R.string.unit_per_month_fmt, formatUsdWhole(input.monthlyContribution)),
         value = input.monthlyContribution.toFloat(),
         range = 0f..10_000f,
         stepAmount = 250.0,
@@ -151,8 +153,8 @@ private fun CoastInputsPanel(
     )
 
     ParameterStepperRow(
-        label = "Target Retirement Age",
-        valueText = "Age ${input.targetRetirementAge}",
+        label = stringResource(R.string.label_target_retire_age),
+        valueText = stringResource(R.string.unit_age_fmt, input.targetRetirementAge),
         value = input.targetRetirementAge.toFloat(),
         range = (input.currentAge + 1).toFloat()..80f,
         stepAmount = 1.0,
@@ -165,8 +167,8 @@ private fun CoastInputsPanel(
 
     if (input.fireMode == FireMode.BARISTA) {
         ParameterStepperRow(
-            label = "Barista Part-Time Income",
-            valueText = "${formatUsdWhole(input.baristaMonthlyIncome)}/mo",
+            label = stringResource(R.string.label_barista_income),
+            valueText = stringResource(R.string.unit_per_month_fmt, formatUsdWhole(input.baristaMonthlyIncome)),
             value = input.baristaMonthlyIncome.toFloat(),
             range = 0f..6_000f,
             stepAmount = 200.0,
@@ -179,7 +181,7 @@ private fun CoastInputsPanel(
     }
 
     ParameterStepperRow(
-        label = "Nominal Return / Inflation",
+        label = stringResource(R.string.label_nominal_inflation),
         valueText = String.format(
             Locale.US,
             "%.1f%% / %.1f%%",
@@ -208,9 +210,9 @@ private fun FireModeSelectorRow(
     ) {
         FireMode.entries.forEach { mode ->
             val label = when (mode) {
-                FireMode.COAST -> "Coast"
-                FireMode.BARISTA -> "Barista"
-                FireMode.FULL_FIRE -> "Full FIRE"
+                FireMode.COAST -> stringResource(R.string.mode_coast)
+                FireMode.BARISTA -> stringResource(R.string.mode_barista)
+                FireMode.FULL_FIRE -> stringResource(R.string.mode_full_fire)
             }
             FilterChip(
                 selected = selectedMode == mode,
@@ -231,8 +233,8 @@ private fun WithdrawalCrashPanel(
     onUpdateInput: ((SimulationInput) -> SimulationInput) -> Unit,
 ) {
     ParameterStepperRow(
-        label = "Bear-Market Crash Year",
-        valueText = "Age ${input.crashAge}",
+        label = stringResource(R.string.label_crash_year),
+        valueText = stringResource(R.string.unit_age_fmt, input.crashAge),
         value = input.crashAge.toFloat(),
         range = input.currentAge.toFloat()..input.lifeExpectancyAge.toFloat(),
         stepAmount = 1.0,
@@ -242,7 +244,7 @@ private fun WithdrawalCrashPanel(
     )
 
     ParameterStepperRow(
-        label = "Crash Drawdown Severity",
+        label = stringResource(R.string.label_crash_depth),
         valueText = String.format(Locale.US, "-%.0f%%", input.crashDepthPct),
         value = input.crashDepthPct.toFloat(),
         range = 0f..60f,
@@ -255,8 +257,8 @@ private fun WithdrawalCrashPanel(
     )
 
     ParameterStepperRow(
-        label = "Annual Retirement Spending",
-        valueText = "${formatUsdWhole(input.annualRetirementSpending)}/yr",
+        label = stringResource(R.string.label_annual_spending),
+        valueText = stringResource(R.string.unit_per_year_fmt, formatUsdWhole(input.annualRetirementSpending)),
         value = input.annualRetirementSpending.toFloat(),
         range = 20_000f..200_000f,
         stepAmount = 2_000.0,
@@ -270,7 +272,7 @@ private fun WithdrawalCrashPanel(
     )
 
     ParameterStepperRow(
-        label = "Safe Withdrawal Rate (SWR)",
+        label = stringResource(R.string.label_swr),
         valueText = String.format(Locale.US, "%.2f%%", input.safeWithdrawalRatePct),
         value = input.safeWithdrawalRatePct.toFloat(),
         range = 2.5f..6.5f,
@@ -290,11 +292,11 @@ private fun WithdrawalCrashPanel(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Guyton-Klinger Guardrails",
+                text = stringResource(R.string.label_guardrails),
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                text = "±10% spending shift when SWR drifts ±20%",
+                text = stringResource(R.string.guardrails_summary),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -313,8 +315,8 @@ private fun MilestonesTaxPanel(
     onUpdateInput: ((SimulationInput) -> SimulationInput) -> Unit,
 ) {
     ParameterStepperRow(
-        label = "Current Age",
-        valueText = "Age ${input.currentAge}",
+        label = stringResource(R.string.label_current_age),
+        valueText = stringResource(R.string.unit_age_fmt, input.currentAge),
         value = input.currentAge.toFloat(),
         range = 18f..75f,
         stepAmount = 1.0,
@@ -324,8 +326,12 @@ private fun MilestonesTaxPanel(
     )
 
     ParameterStepperRow(
-        label = "Pension / Social Security",
-        valueText = "${formatUsdWhole(input.pensionMonthlyBenefit)}/mo @ ${input.pensionStartAge}",
+        label = stringResource(R.string.label_pension_ss),
+        valueText = stringResource(
+            R.string.value_pension_at_fmt,
+            formatUsdWhole(input.pensionMonthlyBenefit),
+            input.pensionStartAge,
+        ),
         value = input.pensionMonthlyBenefit.toFloat(),
         range = 0f..5_000f,
         stepAmount = 150.0,
@@ -339,12 +345,11 @@ private fun MilestonesTaxPanel(
     )
 
     ParameterStepperRow(
-        label = "Tax Drag & Fee Ratio",
-        valueText = String.format(
-            Locale.US,
-            "%.2f%% (ER %.2f%%)",
-            input.taxDragPct + input.expenseRatioPct,
-            input.expenseRatioPct,
+        label = stringResource(R.string.label_tax_drag_er),
+        valueText = stringResource(
+            R.string.value_tax_er_fmt,
+            String.format(Locale.US, "%.2f%%", input.taxDragPct + input.expenseRatioPct),
+            String.format(Locale.US, "%.2f%%", input.expenseRatioPct),
         ),
         value = input.taxDragPct.toFloat(),
         range = 0.0f..2.5f,
@@ -357,7 +362,7 @@ private fun MilestonesTaxPanel(
     )
 
     ParameterStepperRow(
-        label = "Volatility (StdDev)",
+        label = stringResource(R.string.label_volatility_stddev),
         valueText = String.format(Locale.US, "%.1f%%", input.volatilityStdDevPct),
         value = input.volatilityStdDevPct.toFloat(),
         range = 5.0f..25.0f,
@@ -406,10 +411,12 @@ private fun ParameterStepperRow(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val decreaseCd = stringResource(R.string.cd_decrease_fmt, label)
+            val increaseCd = stringResource(R.string.cd_increase_fmt, label)
             FilledTonalIconButton(
                 onClick = { onStep(-stepAmount) },
                 modifier = Modifier
-                    .semantics { contentDescription = "Decrease $label" }
+                    .semantics { contentDescription = decreaseCd }
                     .testTag("${testTagPrefix}_dec"),
             ) {
                 Icon(Icons.Default.Remove, contentDescription = null)
@@ -426,7 +433,7 @@ private fun ParameterStepperRow(
             FilledTonalIconButton(
                 onClick = { onStep(stepAmount) },
                 modifier = Modifier
-                    .semantics { contentDescription = "Increase $label" }
+                    .semantics { contentDescription = increaseCd }
                     .testTag("${testTagPrefix}_inc"),
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
