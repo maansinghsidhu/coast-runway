@@ -1,0 +1,26 @@
+appId: com.northfield.coastrunway
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "coastrunway_root"
+    timeout: 15000
+- assertVisible:
+    id: "kpi_freedom_headline"
+- assertVisible:
+    id: "kpi_survival_badge"
+- assertVisible:
+    id: "sequence_fan_chart"
+- takeScreenshot: 01_baseline_fan_chart
+- tapOn:
+    id: "toggle_ledger"
+- extendedWaitUntil:
+    visible:
+      id: "year_by_year_ledger"
+    timeout: 5000
+- takeScreenshot: 01_baseline_ledger
+- tapOn:
+    id: "toggle_fan_chart"
+- assertVisible:
+    id: "sequence_fan_chart"

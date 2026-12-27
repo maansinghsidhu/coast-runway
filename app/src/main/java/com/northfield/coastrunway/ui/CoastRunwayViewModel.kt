@@ -6,7 +6,9 @@ import android.content.Context
 import android.net.Uri
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.northfield.coastrunway.BuildConfig
 import com.northfield.coastrunway.data.ai.BrokerageParseOutcome
 import com.northfield.coastrunway.data.ai.FirebaseBrokerageStatementParser
 import com.northfield.coastrunway.data.ai.ParsedBrokerageAllocation
@@ -41,6 +43,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.UUID
 
@@ -121,11 +125,25 @@ data class CoastRunwayDependencies(
 
 class CoastRunwayViewModel(
     application: Application,
+    private val savedStateHandle: SavedStateHandle,
     private val deps: CoastRunwayDependencies,
 ) : AndroidViewModel(application) {
 
+    constructor(application: Application, savedStateHandle: SavedStateHandle) : this(
+        application = application,
+        savedStateHandle = savedStateHandle,
+        deps = CoastRunwayDependencies.createDefault(application),
+    )
+
+    constructor(application: Application, deps: CoastRunwayDependencies) : this(
+        application = application,
+        savedStateHandle = SavedStateHandle(),
+        deps = deps,
+    )
+
     constructor(application: Application) : this(
         application = application,
+        savedStateHandle = SavedStateHandle(),
         deps = CoastRunwayDependencies.createDefault(application),
     )
 
@@ -136,10 +154,33 @@ class CoastRunwayViewModel(
     private val statementParser: FirebaseBrokerageStatementParser = deps.statementParser
     private val cloudSyncRepository: CloudSyncRepository = deps.cloudSyncRepository
 
-    private val _uiState = MutableStateFlow(CoastRunwayUiState())
+    private val _uiState = MutableStateFlow(restoreInitialState())
     val uiState: StateFlow<CoastRunwayUiState> = _uiState.asStateFlow()
 
     private var simJob: Job? = null
+
+    private fun restoreInitialState(): CoastRunwayUiState {
+        val restoredInput = savedStateHandle.get<String>(KEY_ACTIVE_INPUT_JSON)
+            ?.let { raw -> runCatching { stateJson.decodeFromString<SimulationInput>(raw) }.getOrNull() }
+            ?.let { RetirementSimulator.normalize(it) }
+            ?: SimulationInput()
+        val restoredTab = savedStateHandle.get<String>(KEY_DOCK_TAB)
+            ?.let { name -> DockTab.entries.firstOrNull { it.name == name } }
+            ?: DockTab.COAST_INPUTS
+        val restoredCanvas = savedStateHandle.get<String>(KEY_CANVAS_MODE)
+            ?.let { name -> CanvasViewMode.entries.firstOrNull { it.name == name } }
+            ?: CanvasViewMode.FAN_CHART
+        val restoredSheet = savedStateHandle.get<String>(KEY_ACTIVE_SHEET)
+            ?.let { name -> WorkbenchSheet.entries.firstOrNull { it.name == name } }
+        return CoastRunwayUiState(
+            activeInput = restoredInput,
+            simulationResult = RetirementSimulator.simulate(restoredInput),
+            comparisonRows = ScenarioPresets.buildComparisonMatrix(restoredInput),
+            activeDockTab = restoredTab,
+            canvasViewMode = restoredCanvas,
+            activeSheet = restoredSheet,
+        )
+    }
 
     init {
         entitlementRepository.initialize()
@@ -159,12 +200,15 @@ class CoastRunwayViewModel(
                     )
                 }
             }
-            val initialPrefs = preferencesRepository.getSnapshot()
-            val stored = withContext(Dispatchers.IO) { scenarioDao.getAll().map { it.toDomain() } }
-            val active = stored.firstOrNull { it.id == initialPrefs.selectedScenarioId }
-                ?: stored.firstOrNull()
-                ?: SimulationInput()
-            recomputeSimulation(active, persistToPrefs = false)
+            val savedJson = savedStateHandle.get<String>(KEY_ACTIVE_INPUT_JSON)
+            if (savedJson == null) {
+                val initialPrefs = preferencesRepository.getSnapshot()
+                val stored = withContext(Dispatchers.IO) { scenarioDao.getAll().map { it.toDomain() } }
+                val active = stored.firstOrNull { it.id == initialPrefs.selectedScenarioId }
+                    ?: stored.firstOrNull()
+                    ?: SimulationInput()
+                recomputeSimulation(active, persistToPrefs = false)
+            }
         }
 
         viewModelScope.launch {
@@ -205,23 +249,28 @@ class CoastRunwayViewModel(
     }
 
     fun selectDockTab(tab: DockTab) {
+        savedStateHandle[KEY_DOCK_TAB] = tab.name
         _uiState.update { it.copy(activeDockTab = tab) }
     }
 
     fun setCanvasViewMode(mode: CanvasViewMode) {
+        savedStateHandle[KEY_CANVAS_MODE] = mode.name
         _uiState.update { it.copy(canvasViewMode = mode) }
     }
 
     fun openSheet(sheet: WorkbenchSheet) {
+        savedStateHandle[KEY_ACTIVE_SHEET] = sheet.name
         _uiState.update { it.copy(activeSheet = sheet) }
     }
 
     fun closeSheet() {
+        savedStateHandle.remove<String>(KEY_ACTIVE_SHEET)
         _uiState.update { it.copy(activeSheet = null) }
     }
 
     fun updateSimulationInput(transform: (SimulationInput) -> SimulationInput) {
         val updated = RetirementSimulator.normalize(transform(_uiState.value.activeInput))
+        savedStateHandle[KEY_ACTIVE_INPUT_JSON] = stateJson.encodeToString(updated)
         _uiState.update { it.copy(activeInput = updated) }
         recomputeSimulation(updated, persistToPrefs = true)
     }
@@ -255,6 +304,8 @@ class CoastRunwayViewModel(
     fun selectScenario(scenario: SimulationInput) {
         viewModelScope.launch {
             preferencesRepository.setSelectedScenarioId(scenario.id)
+            savedStateHandle[KEY_ACTIVE_INPUT_JSON] = stateJson.encodeToString(scenario)
+            savedStateHandle.remove<String>(KEY_ACTIVE_SHEET)
             recomputeSimulation(scenario, persistToPrefs = true)
             _uiState.update {
                 it.copy(
@@ -311,11 +362,14 @@ class CoastRunwayViewModel(
     }
 
     fun parseBrokerageUri(uri: Uri) {
-        if (!_uiState.value.isPro) {
-            openSheet(WorkbenchSheet.PRO_STUDIO)
-            return
-        }
         viewModelScope.launch {
+            val prefs = preferencesRepository.getSnapshot()
+            val canUsePro = _uiState.value.isPro ||
+                (BuildConfig.DEBUG && prefs.proPreviewEnabled)
+            if (!canUsePro) {
+                openSheet(WorkbenchSheet.PRO_STUDIO)
+                return@launch
+            }
             _uiState.update { it.copy(aiParseState = AiParseUiState.Loading) }
             when (val outcome = statementParser.parseDocument(uri)) {
                 is BrokerageParseOutcome.Success -> {
@@ -368,6 +422,7 @@ class CoastRunwayViewModel(
                 volatilityStdDevPct = allocation.suggestedVolatilityPct,
             )
         }
+        savedStateHandle.remove<String>(KEY_ACTIVE_SHEET)
         _uiState.update {
             it.copy(
                 activeSheet = null,
@@ -522,5 +577,10 @@ class CoastRunwayViewModel(
     companion object {
         const val ACTION_CRASH_STRESS = "com.northfield.coastrunway.ACTION_CRASH_STRESS"
         const val ACTION_COMPARE = "com.northfield.coastrunway.ACTION_COMPARE"
+        private const val KEY_ACTIVE_INPUT_JSON = "active_input_json"
+        private const val KEY_DOCK_TAB = "active_dock_tab"
+        private const val KEY_CANVAS_MODE = "canvas_view_mode"
+        private const val KEY_ACTIVE_SHEET = "active_sheet"
+        private val stateJson = Json { ignoreUnknownKeys = true }
     }
 }

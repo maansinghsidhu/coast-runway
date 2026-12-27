@@ -12,14 +12,31 @@
 -keepclassmembers class com.northfield.coastrunway.** {
     *** Companion;
 }
+-keepclasseswithmembers class com.northfield.coastrunway.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclassmembers enum com.northfield.coastrunway.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# AndroidViewModel & SavedStateHandle reflective construction
+-keepclassmembers class * extends androidx.lifecycle.AndroidViewModel {
+    public <init>(android.app.Application);
+    public <init>(android.app.Application, androidx.lifecycle.SavedStateHandle);
+}
 
 # Room & SQLite
--keep class * extends androidx.room.RoomDatabase
--keep @androidx.room.Entity class *
+-keep class * extends androidx.room.RoomDatabase {
+    public <init>();
+}
+-keep @androidx.room.Entity class * { *; }
 -dontwarn androidx.room.**
 
-# Google Play Billing v8
+# Google Play Billing v8 & Credential Manager
 -keep class com.android.billingclient.api.** { *; }
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
 
 # Firebase AI Logic & Firestore / Auth
 -keepattributes Signature

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,9 +65,9 @@ fun SequenceFanChartCanvas(
     if (points.size < 2) return
 
     val haptics = LocalHapticFeedback.current
-    var zoomFactor by remember { mutableFloatStateOf(1f) }
+    var zoomFactor by rememberSaveable { mutableFloatStateOf(1f) }
     var canvasWidthPx by remember { mutableFloatStateOf(1f) }
-    var lastHapticAge by remember { mutableIntStateOf(result.input.crashAge) }
+    var lastHapticAge by rememberSaveable { mutableIntStateOf(result.input.crashAge) }
 
     val minAge = points.first().age
     val maxAge = points.last().age
@@ -396,17 +396,17 @@ fun YearByYearLedgerView(
                 .fillMaxWidth()
                 .padding(bottom = 6.dp),
         ) {
-            Text("Age", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(38.dp))
+            Text("Age", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(0.55f))
             Text("P50 Real", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
             Text("Coast Curve", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-            Text("Draw/Yr", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(0.9f))
-            Text("Status", style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(74.dp))
+            Text("Draw/Yr", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(0.85f))
+            Text("Status", style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(0.95f))
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
             items(result.yearlyPoints, key = { it.age }) { pt ->
                 val rowTint = if (pt.isCrashYear) {
-                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
                 } else {
                     Color.Transparent
                 }
@@ -420,7 +420,7 @@ fun YearByYearLedgerView(
                     Text(
                         text = pt.age.toString(),
                         style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                        modifier = Modifier.width(38.dp),
+                        modifier = Modifier.weight(0.55f),
                     )
                     Text(
                         text = formatCompactUsd(pt.p50Real),
@@ -439,19 +439,19 @@ fun YearByYearLedgerView(
                     Text(
                         text = if (pt.annualDrawReal > 0) formatCompactUsd(pt.annualDrawReal) else "—",
                         style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                        modifier = Modifier.weight(0.9f),
+                        modifier = Modifier.weight(0.85f),
                     )
                     Text(
-                        text = pt.guardrailStatus.take(9),
+                        text = pt.guardrailStatus.replace("_", " "),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (pt.isCrashYear) {
-                            MaterialTheme.colorScheme.secondary
+                            MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.width(74.dp),
+                        modifier = Modifier.weight(0.95f),
                     )
                 }
                 Spacer(modifier = Modifier.height(1.dp))
