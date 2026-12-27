@@ -95,28 +95,46 @@ data class CoastRunwayUiState(
         get() = entitlement.tier == AppTier.PRO
 }
 
+data class CoastRunwayDependencies(
+    val entitlementRepository: EntitlementRepository,
+    val preferencesRepository: UserPreferencesRepository,
+    val scenarioDao: ScenarioDao,
+    val portfolioSnapshotDao: PortfolioSnapshotDao,
+    val statementParser: FirebaseBrokerageStatementParser,
+    val cloudSyncRepository: CloudSyncRepository,
+) {
+    companion object {
+        fun createDefault(application: Application): CoastRunwayDependencies {
+            val prefs = UserPreferencesRepository(application)
+            val db = CoastRunwayDatabase.getInstance(application)
+            return CoastRunwayDependencies(
+                entitlementRepository = BillingEntitlementRepository(application, prefs),
+                preferencesRepository = prefs,
+                scenarioDao = db.scenarioDao(),
+                portfolioSnapshotDao = db.portfolioSnapshotDao(),
+                statementParser = FirebaseBrokerageStatementParser(application),
+                cloudSyncRepository = CloudSyncRepository(application, prefs),
+            )
+        }
+    }
+}
+
 class CoastRunwayViewModel(
     application: Application,
-    private val entitlementRepository: EntitlementRepository,
-    private val preferencesRepository: UserPreferencesRepository,
-    private val scenarioDao: ScenarioDao,
-    private val portfolioSnapshotDao: PortfolioSnapshotDao,
-    private val statementParser: FirebaseBrokerageStatementParser,
-    private val cloudSyncRepository: CloudSyncRepository,
+    private val deps: CoastRunwayDependencies,
 ) : AndroidViewModel(application) {
 
     constructor(application: Application) : this(
         application = application,
-        entitlementRepository = createDefaultEntitlementRepo(application),
-        preferencesRepository = UserPreferencesRepository(application),
-        scenarioDao = CoastRunwayDatabase.getInstance(application).scenarioDao(),
-        portfolioSnapshotDao = CoastRunwayDatabase.getInstance(application).portfolioSnapshotDao(),
-        statementParser = FirebaseBrokerageStatementParser(application),
-        cloudSyncRepository = CloudSyncRepository(
-            application,
-            UserPreferencesRepository(application),
-        ),
+        deps = CoastRunwayDependencies.createDefault(application),
     )
+
+    private val entitlementRepository: EntitlementRepository = deps.entitlementRepository
+    private val preferencesRepository: UserPreferencesRepository = deps.preferencesRepository
+    private val scenarioDao: ScenarioDao = deps.scenarioDao
+    private val portfolioSnapshotDao: PortfolioSnapshotDao = deps.portfolioSnapshotDao
+    private val statementParser: FirebaseBrokerageStatementParser = deps.statementParser
+    private val cloudSyncRepository: CloudSyncRepository = deps.cloudSyncRepository
 
     private val _uiState = MutableStateFlow(CoastRunwayUiState())
     val uiState: StateFlow<CoastRunwayUiState> = _uiState.asStateFlow()
@@ -503,10 +521,5 @@ class CoastRunwayViewModel(
     companion object {
         const val ACTION_CRASH_STRESS = "com.northfield.coastrunway.ACTION_CRASH_STRESS"
         const val ACTION_COMPARE = "com.northfield.coastrunway.ACTION_COMPARE"
-
-        private fun createDefaultEntitlementRepo(app: Application): BillingEntitlementRepository {
-            val prefs = UserPreferencesRepository(app)
-            return BillingEntitlementRepository(app, prefs)
-        }
     }
 }

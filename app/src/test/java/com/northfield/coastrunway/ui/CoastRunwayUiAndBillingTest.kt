@@ -76,12 +76,14 @@ class CoastRunwayUiAndBillingTest {
         val prefs = UserPreferencesRepository(app)
         viewModel = CoastRunwayViewModel(
             application = app,
-            entitlementRepository = FakeEntitlementRepository(),
-            preferencesRepository = prefs,
-            scenarioDao = db.scenarioDao(),
-            portfolioSnapshotDao = db.portfolioSnapshotDao(),
-            statementParser = FirebaseBrokerageStatementParser(app),
-            cloudSyncRepository = CloudSyncRepository(app, prefs),
+            deps = CoastRunwayDependencies(
+                entitlementRepository = FakeEntitlementRepository(),
+                preferencesRepository = prefs,
+                scenarioDao = db.scenarioDao(),
+                portfolioSnapshotDao = db.portfolioSnapshotDao(),
+                statementParser = FirebaseBrokerageStatementParser(app),
+                cloudSyncRepository = CloudSyncRepository(app, prefs),
+            ),
         )
     }
 

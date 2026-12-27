@@ -7,6 +7,7 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 data class CloudSyncState(
     val isFirebaseAvailable: Boolean = false,
@@ -116,11 +118,27 @@ class CloudSyncRepository(
             true
         } catch (ce: CancellationException) {
             throw ce
-        } catch (e: Exception) {
+        } catch (e: androidx.credentials.exceptions.GetCredentialException) {
             _state.update {
                 it.copy(
                     isBusy = false,
-                    statusMessage = "Google Sign-In unavailable: ${e.message ?: "Cancelled"}",
+                    statusMessage = "Google Sign-In cancelled: ${e.message ?: "Cancelled"}",
+                )
+            }
+            false
+        } catch (e: FirebaseException) {
+            _state.update {
+                it.copy(
+                    isBusy = false,
+                    statusMessage = "Firebase Auth unavailable: ${e.message ?: "Error"}",
+                )
+            }
+            false
+        } catch (e: IllegalStateException) {
+            _state.update {
+                it.copy(
+                    isBusy = false,
+                    statusMessage = "Google Sign-In unavailable: ${e.message ?: "Error"}",
                 )
             }
             false
@@ -202,9 +220,19 @@ class CloudSyncRepository(
             true
         } catch (ce: CancellationException) {
             throw ce
-        } catch (e: Exception) {
+        } catch (e: FirebaseException) {
             _state.update {
                 it.copy(isBusy = false, statusMessage = "Cloud sync failed: ${e.message ?: "Network error"}")
+            }
+            false
+        } catch (e: IOException) {
+            _state.update {
+                it.copy(isBusy = false, statusMessage = "Cloud sync failed: ${e.message ?: "Network error"}")
+            }
+            false
+        } catch (e: IllegalStateException) {
+            _state.update {
+                it.copy(isBusy = false, statusMessage = "Cloud sync failed: ${e.message ?: "State error"}")
             }
             false
         }
@@ -237,7 +265,17 @@ class CloudSyncRepository(
             restored
         } catch (ce: CancellationException) {
             throw ce
-        } catch (e: Exception) {
+        } catch (e: FirebaseException) {
+            _state.update {
+                it.copy(isBusy = false, statusMessage = "Cloud restore failed: ${e.message ?: "Error"}")
+            }
+            null
+        } catch (e: IllegalArgumentException) {
+            _state.update {
+                it.copy(isBusy = false, statusMessage = "Cloud backup invalid: ${e.message ?: "Error"}")
+            }
+            null
+        } catch (e: IllegalStateException) {
             _state.update {
                 it.copy(isBusy = false, statusMessage = "Cloud restore failed: ${e.message ?: "Error"}")
             }
@@ -247,7 +285,7 @@ class CloudSyncRepository(
 
     private fun tenantAuth(): FirebaseAuth? = runCatching {
         FirebaseAuth.getInstance().apply {
-            tenantId = BuildConfig.FIREBASE_TENANT_ID
+            setTenantId(BuildConfig.FIREBASE_TENANT_ID)
         }
     }.getOrNull()
 

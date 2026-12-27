@@ -493,6 +493,17 @@ private fun ExportSheetContent(
         )
     }
 
+    BackupJsonRow(
+        onSaveBackupJson = onSaveBackupJson,
+        onImportBackupJson = onImportBackupJson,
+    )
+}
+
+@Composable
+private fun BackupJsonRow(
+    onSaveBackupJson: () -> Unit,
+    onImportBackupJson: () -> Unit,
+) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = onSaveBackupJson,

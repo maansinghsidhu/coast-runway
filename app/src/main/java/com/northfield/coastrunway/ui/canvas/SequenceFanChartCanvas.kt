@@ -92,7 +92,6 @@ fun SequenceFanChartCanvas(
     val primaryColor = MaterialTheme.colorScheme.primary
     val coastLineColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
-    val crashColor = CrashMarkerAmber
     val retireColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     val chartDescription = String.format(
@@ -263,30 +262,43 @@ private fun FanChartCanvasBody(
             .semantics { contentDescription = chartDescription }
             .testTag("sequence_fan_chart"),
     ) {
+        val palette = ChartPalette(
+            primary = primaryColor,
+            coastLine = coastLineColor,
+            grid = gridColor,
+            retire = retireColor,
+        )
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawSequenceFanChart(
                 visiblePoints = visiblePoints,
                 yPeak = yPeak,
                 targetRetirementAge = targetRetirementAge,
                 crashAge = crashAge,
-                primaryColor = primaryColor,
-                coastLineColor = coastLineColor,
-                gridColor = gridColor,
-                retireColor = retireColor,
+                palette = palette,
             )
         }
     }
 }
+
+private data class ChartPalette(
+    val primary: Color,
+    val coastLine: Color,
+    val grid: Color,
+    val retire: Color,
+)
+
+private data class ChartGeometry(
+    val stepX: Float,
+    val height: Float,
+    val yPeak: Double,
+)
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSequenceFanChart(
     visiblePoints: List<YearlyProjectionPoint>,
     yPeak: Double,
     targetRetirementAge: Int,
     crashAge: Int,
-    primaryColor: Color,
-    coastLineColor: Color,
-    gridColor: Color,
-    retireColor: Color,
+    palette: ChartPalette,
 ) {
     val w = size.width
     val h = size.height
@@ -295,47 +307,51 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSequenceFanChar
     for (frac in listOf(0.25f, 0.5f, 0.75f)) {
         val y = h * frac
         drawLine(
-            color = gridColor.copy(alpha = 0.55f),
+            color = palette.grid.copy(alpha = 0.55f),
             start = Offset(0f, y),
             end = Offset(w, y),
             strokeWidth = 1.dp.toPx(),
         )
     }
 
-    val stepX = w / (visiblePoints.size - 1).coerceAtLeast(1)
-    val outerBand = buildBandPath(visiblePoints, stepX, h, yPeak, { it.p90Real }, { it.p10Real })
+    val geom = ChartGeometry(
+        stepX = w / (visiblePoints.size - 1).coerceAtLeast(1),
+        height = h,
+        yPeak = yPeak,
+    )
+    val outerBand = buildBandPath(visiblePoints, geom, { it.p90Real }, { it.p10Real })
     drawPath(
         path = outerBand,
         brush = Brush.verticalGradient(
-            colors = listOf(primaryColor.copy(alpha = 0.16f), primaryColor.copy(alpha = 0.04f)),
+            colors = listOf(palette.primary.copy(alpha = 0.16f), palette.primary.copy(alpha = 0.04f)),
         ),
     )
 
-    val innerBand = buildBandPath(visiblePoints, stepX, h, yPeak, { it.p75Real }, { it.p25Real })
-    drawPath(path = innerBand, color = primaryColor.copy(alpha = 0.22f))
+    val innerBand = buildBandPath(visiblePoints, geom, { it.p75Real }, { it.p25Real })
+    drawPath(path = innerBand, color = palette.primary.copy(alpha = 0.22f))
 
-    val coastPath = buildLinePath(visiblePoints, stepX, h, yPeak) { it.coastCurveReal }
+    val coastPath = buildLinePath(visiblePoints, geom) { it.coastCurveReal }
     drawPath(
         path = coastPath,
-        color = coastLineColor,
+        color = palette.coastLine,
         style = Stroke(
             width = 1.8.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
         ),
     )
 
-    val medianPath = buildLinePath(visiblePoints, stepX, h, yPeak) { it.p50Real }
+    val medianPath = buildLinePath(visiblePoints, geom) { it.p50Real }
     drawPath(
         path = medianPath,
-        color = primaryColor,
+        color = palette.primary,
         style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
     )
 
     val retireIdx = visiblePoints.indexOfFirst { it.age == targetRetirementAge }
     if (retireIdx >= 0) {
-        val rx = retireIdx * stepX
+        val rx = retireIdx * geom.stepX
         drawLine(
-            color = retireColor.copy(alpha = 0.6f),
+            color = palette.retire.copy(alpha = 0.6f),
             start = Offset(rx, 0f),
             end = Offset(rx, h),
             strokeWidth = 1.2.dp.toPx(),
@@ -345,7 +361,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSequenceFanChar
 
     val crashIdx = visiblePoints.indexOfFirst { it.age == crashAge }
     if (crashIdx >= 0) {
-        val cx = crashIdx * stepX
+        val cx = crashIdx * geom.stepX
         val cy = valueToY(visiblePoints[crashIdx].p50Real, h, yPeak)
         drawLine(
             color = CrashMarkerAmber,
@@ -454,34 +470,30 @@ private fun valueToY(value: Double, height: Float, yPeak: Double): Float {
 
 private fun buildLinePath(
     points: List<YearlyProjectionPoint>,
-    stepX: Float,
-    height: Float,
-    yPeak: Double,
+    geom: ChartGeometry,
     selector: (YearlyProjectionPoint) -> Double,
 ): Path = Path().apply {
     points.forEachIndexed { idx, pt ->
-        val x = idx * stepX
-        val y = valueToY(selector(pt), height, yPeak)
+        val x = idx * geom.stepX
+        val y = valueToY(selector(pt), geom.height, geom.yPeak)
         if (idx == 0) moveTo(x, y) else lineTo(x, y)
     }
 }
 
 private fun buildBandPath(
     points: List<YearlyProjectionPoint>,
-    stepX: Float,
-    height: Float,
-    yPeak: Double,
+    geom: ChartGeometry,
     upperSelector: (YearlyProjectionPoint) -> Double,
     lowerSelector: (YearlyProjectionPoint) -> Double,
 ): Path = Path().apply {
     points.forEachIndexed { idx, pt ->
-        val x = idx * stepX
-        val y = valueToY(upperSelector(pt), height, yPeak)
+        val x = idx * geom.stepX
+        val y = valueToY(upperSelector(pt), geom.height, geom.yPeak)
         if (idx == 0) moveTo(x, y) else lineTo(x, y)
     }
     for (idx in points.indices.reversed()) {
-        val x = idx * stepX
-        val y = valueToY(lowerSelector(points[idx]), height, yPeak)
+        val x = idx * geom.stepX
+        val y = valueToY(lowerSelector(points[idx]), geom.height, geom.yPeak)
         lineTo(x, y)
     }
     close()

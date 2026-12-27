@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseException
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.FirebaseAIException
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
@@ -12,7 +14,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.io.IOException
 
 @Serializable
 data class BrokerageHolding(
@@ -138,10 +142,14 @@ class FirebaseBrokerageStatementParser(context: Context) {
             )
         } catch (ce: CancellationException) {
             throw ce
-        } catch (e: Exception) {
-            BrokerageParseOutcome.Failure(
-                "AI statement parse failed: ${e.message ?: "Check network & Firebase App Check."}",
-            )
+        } catch (e: FirebaseAIException) {
+            BrokerageParseOutcome.Failure("AI statement parse failed: ${e.message ?: "Gemini error"}")
+        } catch (e: FirebaseException) {
+            BrokerageParseOutcome.Failure("AI statement parse failed: ${e.message ?: "Firebase error"}")
+        } catch (e: SerializationException) {
+            BrokerageParseOutcome.Failure("AI output format invalid: ${e.message ?: "JSON error"}")
+        } catch (e: IOException) {
+            BrokerageParseOutcome.Failure("Network error reading statement: ${e.message ?: "IO error"}")
         }
     }
 
