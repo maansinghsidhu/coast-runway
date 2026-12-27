@@ -5,8 +5,10 @@ import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.printToString
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.coastrunway.data.ai.FirebaseBrokerageStatementParser
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -106,7 +109,15 @@ class CoastRunwayUiAndBillingTest {
 
         composeRule.onNodeWithTag("toggle_ledger").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("year_by_year_ledger").assertIsDisplayed()
+        assertEquals(CanvasViewMode.LEDGER, viewModel.uiState.value.canvasViewMode)
+        try {
+            composeRule.onNodeWithTag("year_by_year_ledger").assertIsDisplayed()
+        } catch (e: AssertionError) {
+            throw AssertionError(
+                "Ledger not displayed. Root tree:\n${composeRule.onRoot().printToString()}",
+                e,
+            )
+        }
         composeRule.onNodeWithTag("toggle_fan_chart").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("sequence_fan_chart").assertIsDisplayed()
@@ -128,6 +139,10 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("pro_studio_title").assertIsDisplayed()
         composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
         composeRule.waitForIdle()
+        assertTrue(
+            "Expected isPro=true after switch, state=${viewModel.uiState.value.entitlement}",
+            viewModel.uiState.value.isPro,
+        )
 
         viewModel.closeSheet()
         composeRule.waitForIdle()
@@ -135,7 +150,16 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("header_compare_btn").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("compare_sheet_title").assertIsDisplayed()
-        composeRule.onNodeWithTag("apply_mode_barista").performScrollTo().performClick()
+        try {
+            composeRule.onNodeWithTag("apply_mode_barista").performScrollTo().performClick()
+        } catch (e: AssertionError) {
+            throw AssertionError(
+                "apply_mode_barista missing. isPro=${viewModel.uiState.value.isPro}, " +
+                    "mode=${viewModel.uiState.value.activeInput.fireMode}. Tree:\n" +
+                    composeRule.onRoot(useUnmergedTree = true).printToString(),
+                e,
+            )
+        }
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("header_ai_btn").performClick()
