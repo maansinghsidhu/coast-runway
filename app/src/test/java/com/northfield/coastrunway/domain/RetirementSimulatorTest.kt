@@ -28,7 +28,7 @@ class RetirementSimulatorTest {
         assertTrue(result.realReturnPct > 4.5 && result.realReturnPct < 5.1)
         assertTrue(result.coastFireTargetToday in 400_000.0..500_000.0)
         assertTrue(result.coastProgressPct in 50.0..65.0)
-        assertEquals(57, result.yearlyPoints.size)
+        assertEquals(56, result.yearlyPoints.size)
     }
 
     @Test

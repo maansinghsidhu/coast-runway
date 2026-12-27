@@ -294,7 +294,7 @@ private fun WorkbenchLayout(
             Column(modifier = Modifier.fillMaxSize()) {
                 Column(
                     modifier = Modifier
-                        .weight(1.05f)
+                        .weight(1.15f)
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                 ) {
@@ -311,7 +311,7 @@ private fun WorkbenchLayout(
                     activeTab = state.activeDockTab,
                     onSelectTab = onSelectDockTab,
                     onUpdateInput = onUpdateInput,
-                    modifier = Modifier.weight(0.95f).fillMaxWidth(),
+                    modifier = Modifier.weight(0.85f).fillMaxWidth(),
                 )
             }
         }

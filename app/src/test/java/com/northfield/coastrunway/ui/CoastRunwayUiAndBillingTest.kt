@@ -27,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 private class FakeEntitlementRepository : EntitlementRepository {
     private val _state = MutableStateFlow(EntitlementState())
@@ -59,6 +60,7 @@ private class FakeEntitlementRepository : EntitlementRepository {
 }
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
 class CoastRunwayUiAndBillingTest {
 
     @get:Rule
@@ -119,6 +121,7 @@ class CoastRunwayUiAndBillingTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("header_pro_btn").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("pro_studio_title").assertIsDisplayed()
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
         composeRule.waitForIdle()
@@ -127,12 +130,15 @@ class CoastRunwayUiAndBillingTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("header_compare_btn").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("compare_sheet_title").assertIsDisplayed()
         composeRule.onNodeWithTag("apply_mode_barista").performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("header_ai_btn").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("parse_sample_btn").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("ai_parse_result_card").assertIsDisplayed()
         composeRule.onNodeWithTag("apply_ai_allocation_btn").performClick()
         composeRule.waitForIdle()
