@@ -1,0 +1,70 @@
+appId: com.northfield.coastrunway
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "coastrunway_root"
+    timeout: 15000
+- tapOn:
+    id: "header_pro_btn"
+- extendedWaitUntil:
+    visible:
+      id: "pro_studio_title"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "pro_preview_switch"
+- takeScreenshot: 03_pro_preview_enabled
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: "pro_studio_title"
+    timeout: 5000
+- tapOn:
+    id: "header_compare_btn"
+- extendedWaitUntil:
+    visible:
+      id: "compare_sheet_title"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "apply_mode_barista"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "apply_mode_barista"
+- extendedWaitUntil:
+    notVisible:
+      id: "compare_sheet_title"
+    timeout: 5000
+- tapOn:
+    id: "header_ai_btn"
+- extendedWaitUntil:
+    visible:
+      id: "ai_sheet_title"
+    timeout: 5000
+- tapOn:
+    id: "parse_sample_btn"
+- extendedWaitUntil:
+    visible:
+      id: "ai_parse_result_card"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "apply_ai_allocation_btn"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: 03_ai_sample_parsed
+- tapOn:
+    id: "apply_ai_allocation_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "ai_sheet_title"
+    timeout: 5000
+- assertVisible:
+    id: "sequence_fan_chart"

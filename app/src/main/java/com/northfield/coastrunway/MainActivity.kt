@@ -17,7 +17,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        viewModel.handleShortcutAction(intent?.action)
+        if (savedInstanceState == null) {
+            viewModel.handleShortcutAction(intent?.action)
+        }
         setContent {
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 viewModel.onResume()

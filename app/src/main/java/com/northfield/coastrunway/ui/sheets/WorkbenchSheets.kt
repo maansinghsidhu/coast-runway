@@ -44,12 +44,15 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,7 +70,7 @@ import com.northfield.coastrunway.ui.components.formatUsdWhole
 import com.northfield.coastrunway.ui.theme.TabularMetricStyle
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun WorkbenchSheetHost(
     state: CoastRunwayUiState,
@@ -108,6 +111,7 @@ fun WorkbenchSheetHost(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -279,6 +283,12 @@ private fun BrokerageAiSheetContent(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    Text(
+        text = "Privacy notice: Selected brokerage files are sent encrypted via Firebase AI Logic " +
+            "(Gemini 2.5 Flash) solely to parse weights & fees and are never used to train models.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 
     if (!isPro) {
         ProLockBanner(
@@ -302,7 +312,7 @@ private fun BrokerageAiSheetContent(
         ) {
             Icon(Icons.Default.Description, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Pick PDF", maxLines = 1)
+            Text("Pick PDF", maxLines = 2)
         }
         OutlinedButton(
             onClick = onPickImage,
@@ -313,7 +323,7 @@ private fun BrokerageAiSheetContent(
         ) {
             Icon(Icons.Default.AutoAwesome, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Photo Picker", maxLines = 1)
+            Text("Photo Picker", maxLines = 2)
         }
     }
 
@@ -445,7 +455,7 @@ private fun ExportSheetContent(
         ) {
             Icon(Icons.Default.FileDownload, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Save CSV", maxLines = 1)
+            Text("Save CSV", maxLines = 2)
         }
         OutlinedButton(
             onClick = onShareCsv,
@@ -456,7 +466,7 @@ private fun ExportSheetContent(
         ) {
             Icon(Icons.Default.Share, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Share CSV", maxLines = 1)
+            Text("Share CSV", maxLines = 2)
         }
     }
 
@@ -511,7 +521,7 @@ private fun BackupJsonRow(
                 .heightIn(min = 48.dp)
                 .testTag("export_json_btn"),
         ) {
-            Text("Backup JSON", maxLines = 1)
+            Text("Backup JSON", maxLines = 2)
         }
         OutlinedButton(
             onClick = onImportBackupJson,
@@ -520,7 +530,7 @@ private fun BackupJsonRow(
                 .heightIn(min = 48.dp)
                 .testTag("import_json_btn"),
         ) {
-            Text("Import JSON", maxLines = 1)
+            Text("Import JSON", maxLines = 2)
         }
     }
 }
@@ -575,6 +585,37 @@ private fun ProStudioSheetContent(
         Text("Restore Play Purchases")
     }
 
+    if (BuildConfig.DEBUG) {
+        ProPreviewDebugCard(
+            enabled = state.entitlement.proPreviewEnabled,
+            onToggle = onToggleProPreview,
+        )
+    }
+
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+    CloudSyncSection(
+        state = state,
+        onSignInGoogle = onSignInGoogle,
+        onSignOutGoogle = onSignOutGoogle,
+        onSyncCloud = onSyncCloud,
+        onRestoreCloud = onRestoreCloud,
+    )
+
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+    AppearanceSection(
+        state = state,
+        onToggleDynamicColor = onToggleDynamicColor,
+        onSetThemePreference = onSetThemePreference,
+    )
+}
+
+@Composable
+private fun ProPreviewDebugCard(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth(),
@@ -595,30 +636,12 @@ private fun ProStudioSheetContent(
                 )
             }
             Switch(
-                checked = state.entitlement.proPreviewEnabled,
-                onCheckedChange = onToggleProPreview,
+                checked = enabled,
+                onCheckedChange = onToggle,
                 modifier = Modifier.testTag("pro_preview_switch"),
             )
         }
     }
-
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-    CloudSyncSection(
-        state = state,
-        onSignInGoogle = onSignInGoogle,
-        onSignOutGoogle = onSignOutGoogle,
-        onSyncCloud = onSyncCloud,
-        onRestoreCloud = onRestoreCloud,
-    )
-
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-    AppearanceSection(
-        state = state,
-        onToggleDynamicColor = onToggleDynamicColor,
-        onSetThemePreference = onSetThemePreference,
-    )
 }
 
 @Composable
@@ -772,7 +795,7 @@ private fun ScenarioPickerSheetContent(
     onSaveScenario: (String?) -> Unit,
     onDeleteScenario: (String) -> Unit,
 ) {
-    var newName by remember { mutableStateOf("") }
+    var newName by rememberSaveable { mutableStateOf("") }
 
     Text(
         text = "Saved Scenarios",

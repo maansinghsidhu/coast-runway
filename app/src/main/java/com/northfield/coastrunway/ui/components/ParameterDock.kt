@@ -389,7 +389,7 @@ private fun ParameterStepperRow(
                 text = label,
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.width(8.dp))

@@ -138,14 +138,15 @@ class BillingEntitlementRepository(
         initialized = true
         scope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
+                val allowPreview = com.northfield.coastrunway.BuildConfig.DEBUG && prefs.proPreviewEnabled
                 _state.update { current ->
-                    val effectiveTier = if (current.hasPlayProPurchase || prefs.proPreviewEnabled) {
+                    val effectiveTier = if (current.hasPlayProPurchase || allowPreview) {
                         AppTier.PRO
                     } else {
                         AppTier.FREE
                     }
                     current.copy(
-                        proPreviewEnabled = prefs.proPreviewEnabled,
+                        proPreviewEnabled = allowPreview,
                         tier = effectiveTier,
                     )
                 }
@@ -231,6 +232,7 @@ class BillingEntitlementRepository(
     }
 
     override fun setProPreviewEnabled(enabled: Boolean) {
+        if (!com.northfield.coastrunway.BuildConfig.DEBUG) return
         scope.launch {
             preferencesRepository.setProPreviewEnabled(enabled)
             _state.update { current ->

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -416,7 +417,7 @@ private fun SimulationKpiStrip(
                     ),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("kpi_freedom_headline"),
                 )
@@ -426,7 +427,7 @@ private fun SimulationKpiStrip(
                     text = "Target $targetTxt · Draw $drawTxt/mo",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -447,14 +448,18 @@ private fun SimulationKpiStrip(
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.width(156.dp)) {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .widthIn(min = 156.dp)
+                    .heightIn(min = 48.dp),
+            ) {
                 SegmentedButton(
                     selected = state.canvasViewMode == CanvasViewMode.FAN_CHART,
                     onClick = { onSetCanvasMode(CanvasViewMode.FAN_CHART) },
                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                     modifier = Modifier.testTag("toggle_fan_chart"),
                 ) {
-                    Text("Fan", maxLines = 1)
+                    Text("Fan", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 SegmentedButton(
                     selected = state.canvasViewMode == CanvasViewMode.LEDGER,
@@ -462,7 +467,7 @@ private fun SimulationKpiStrip(
                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                     modifier = Modifier.testTag("toggle_ledger"),
                 ) {
-                    Text("Ledger", maxLines = 1)
+                    Text("Ledger", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

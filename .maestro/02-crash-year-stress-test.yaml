@@ -1,0 +1,28 @@
+appId: com.northfield.coastrunway
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "coastrunway_root"
+    timeout: 15000
+- tapOn:
+    id: "dock_tab_crash"
+- extendedWaitUntil:
+    visible:
+      id: "crash_age_inc"
+    timeout: 5000
+- tapOn:
+    id: "crash_age_inc"
+- scrollUntilVisible:
+    element:
+      id: "crash_depth_inc"
+    direction: DOWN
+    timeout: 5000
+- tapOn:
+    id: "crash_depth_inc"
+- assertVisible:
+    id: "sequence_fan_chart"
+- assertVisible:
+    id: "kpi_survival_badge"
+- takeScreenshot: 02_crash_stress_test
