@@ -98,6 +98,12 @@ android {
         buildConfig = true
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false

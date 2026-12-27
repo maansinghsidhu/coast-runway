@@ -30,6 +30,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.coastrunway.MainActivity
+import com.northfield.coastrunway.R
 import com.northfield.coastrunway.data.preferences.UserPreferencesRepository
 import com.northfield.coastrunway.data.preferences.UserPreferencesState
 import java.util.Locale
@@ -84,8 +85,9 @@ private fun CoastRunwayWidgetContent(
                 ),
             )
             Spacer(modifier = GlanceModifier.defaultWeight())
+            val pctText = String.format(Locale.US, "%.0f%%", state.widgetCoastProgressPct)
             Text(
-                text = String.format(Locale.US, "%.0f%% Coast", state.widgetCoastProgressPct),
+                text = context.getString(R.string.widget_coast_pct_fmt, pctText),
                 style = TextStyle(
                     color = primaryColor,
                     fontSize = 13.sp,
@@ -102,6 +104,7 @@ private fun CoastRunwayWidgetContent(
         )
         Spacer(modifier = GlanceModifier.height(10.dp))
         WidgetFooterMetrics(
+            context = context,
             state = state,
             inkPrimary = inkPrimary,
             inkMuted = inkMuted,
@@ -112,6 +115,7 @@ private fun CoastRunwayWidgetContent(
 
 @Composable
 private fun WidgetFooterMetrics(
+    context: Context,
     state: UserPreferencesState,
     inkPrimary: ColorProvider,
     inkMuted: ColorProvider,
@@ -123,11 +127,15 @@ private fun WidgetFooterMetrics(
     ) {
         Column {
             Text(
-                text = "Freedom Date",
+                text = context.getString(R.string.widget_freedom_date),
                 style = TextStyle(color = inkMuted, fontSize = 11.sp),
             )
             Text(
-                text = "Age ${state.widgetFreedomAge} · ${state.widgetFreedomYear}",
+                text = context.getString(
+                    R.string.widget_age_year_fmt,
+                    state.widgetFreedomAge,
+                    state.widgetFreedomYear,
+                ),
                 style = TextStyle(
                     color = inkPrimary,
                     fontSize = 14.sp,
@@ -138,15 +146,12 @@ private fun WidgetFooterMetrics(
         Spacer(modifier = GlanceModifier.defaultWeight())
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "Safe Draw",
+                text = context.getString(R.string.widget_safe_draw),
                 style = TextStyle(color = inkMuted, fontSize = 11.sp),
             )
+            val drawText = String.format(Locale.US, "$%,d", state.widgetSafeMonthlyDraw.roundToInt())
             Text(
-                text = String.format(
-                    Locale.US,
-                    "$%,d/mo",
-                    state.widgetSafeMonthlyDraw.roundToInt(),
-                ),
+                text = context.getString(R.string.widget_per_month_fmt, drawText),
                 style = TextStyle(
                     color = ochreAccent,
                     fontSize = 14.sp,

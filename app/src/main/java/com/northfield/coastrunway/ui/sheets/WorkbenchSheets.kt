@@ -51,12 +51,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.coastrunway.BuildConfig
+import com.northfield.coastrunway.R
 import com.northfield.coastrunway.data.ai.ParsedBrokerageAllocation
 import com.northfield.coastrunway.data.billing.ProOffering
 import com.northfield.coastrunway.data.preferences.ThemePreference
@@ -183,25 +185,26 @@ private fun CompareMatrixContent(
     onOpenPro: () -> Unit,
 ) {
     Text(
-        text = "Coast vs Barista vs Full FIRE",
+        text = stringResource(R.string.compare_sheet_title),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.testTag("compare_sheet_title"),
     )
     Text(
-        text = "Side-by-side matrix computed from your current portfolio, spending & crash marker.",
+        text = stringResource(R.string.compare_sheet_subtitle),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (!isPro) {
         ProLockBanner(
-            featureTitle = "Unlock Full Side-by-Side Comparison Matrix",
-            detail = "Compare target portfolio, freedom age, survival & monthly draw across all paths.",
+            featureTitle = stringResource(R.string.compare_lock_title),
+            detail = stringResource(R.string.compare_lock_detail),
             onUpgradeClick = onOpenPro,
         )
     }
 
     rows.forEach { row ->
         val selected = row.mode == activeMode
+        val modeLabel = localizedModeLabel(row.mode)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -224,9 +227,13 @@ private fun CompareMatrixContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(row.label, style = MaterialTheme.typography.titleMedium)
+                    Text(modeLabel, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = if (isPro || selected) "Freedom Age ${row.freedomAge}" else "Pro Matrix",
+                        text = if (isPro || selected) {
+                            stringResource(R.string.compare_freedom_age_fmt, row.freedomAge)
+                        } else {
+                            stringResource(R.string.compare_pro_matrix)
+                        },
                         style = TabularMetricStyle,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -236,9 +243,12 @@ private fun CompareMatrixContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        MetricMini("Target", formatCompactUsd(row.targetPortfolio))
-                        MetricMini("Survival", String.format(Locale.US, "%.1f%%", row.survivalOddsPct))
-                        MetricMini("Draw/mo", formatUsdWhole(row.safeMonthlyDraw))
+                        MetricMini(stringResource(R.string.metric_target), formatCompactUsd(row.targetPortfolio))
+                        MetricMini(
+                            stringResource(R.string.metric_survival),
+                            String.format(Locale.US, "%.1f%%", row.survivalOddsPct),
+                        )
+                        MetricMini(stringResource(R.string.metric_draw_mo), formatUsdWhole(row.safeMonthlyDraw))
                     }
                     if (isPro && !selected) {
                         OutlinedButton(
@@ -248,12 +258,12 @@ private fun CompareMatrixContent(
                                 .heightIn(min = 48.dp)
                                 .testTag("apply_mode_${row.mode.name.lowercase(Locale.US)}"),
                         ) {
-                            Text("Switch Canvas to ${row.label}")
+                            Text(stringResource(R.string.action_switch_canvas_fmt, modeLabel))
                         }
                     }
                 } else {
                     Text(
-                        text = "Upgrade to Pro or enable Pro Preview to inspect & switch scenarios.",
+                        text = stringResource(R.string.compare_upgrade_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -274,26 +284,25 @@ private fun BrokerageAiSheetContent(
     onOpenPro: () -> Unit,
 ) {
     Text(
-        text = "Gemini 2.5 Flash Statement Parser",
+        text = stringResource(R.string.ai_sheet_title),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.testTag("ai_sheet_title"),
     )
     Text(
-        text = "Extract asset weights, fund expense ratios & dividend yield from a PDF or screenshot.",
+        text = stringResource(R.string.ai_sheet_subtitle),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Text(
-        text = "Privacy notice: Selected brokerage files are sent encrypted via Firebase AI Logic " +
-            "(Gemini 2.5 Flash) solely to parse weights & fees and are never used to train models.",
+        text = stringResource(R.string.ai_privacy_notice),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
     if (!isPro) {
         ProLockBanner(
-            featureTitle = "Pro AI Brokerage Import",
-            detail = "Uses Firebase AI Logic (gemini-2.5-flash) to map ETFs, bonds & fees into your simulator.",
+            featureTitle = stringResource(R.string.ai_lock_title),
+            detail = stringResource(R.string.ai_lock_detail),
             onUpgradeClick = onOpenPro,
         )
         return
@@ -312,7 +321,7 @@ private fun BrokerageAiSheetContent(
         ) {
             Icon(Icons.Default.Description, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Pick PDF", maxLines = 2)
+            Text(stringResource(R.string.action_pick_pdf), maxLines = 2)
         }
         OutlinedButton(
             onClick = onPickImage,
@@ -323,7 +332,7 @@ private fun BrokerageAiSheetContent(
         ) {
             Icon(Icons.Default.AutoAwesome, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Photo Picker", maxLines = 2)
+            Text(stringResource(R.string.action_photo_picker), maxLines = 2)
         }
     }
 
@@ -334,7 +343,7 @@ private fun BrokerageAiSheetContent(
             .heightIn(min = 48.dp)
             .testTag("parse_sample_btn"),
     ) {
-        Text("Run Offline Sample Statement Parse")
+        Text(stringResource(R.string.action_run_sample_parse))
     }
 
     AiParseResultSection(
@@ -362,7 +371,7 @@ private fun AiParseResultSection(
             ) {
                 CircularProgressIndicator()
                 Spacer(Modifier.padding(8.dp))
-                Text("Parsing statement with Gemini 2.5 Flash...")
+                Text(stringResource(R.string.ai_parsing_status))
             }
         }
         is AiParseUiState.Error -> {
@@ -377,7 +386,7 @@ private fun AiParseResultSection(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(onClick = onParseSample) {
-                        Text("Load Sample Statement Instead")
+                        Text(stringResource(R.string.action_load_sample_instead))
                     }
                 }
             }
@@ -385,9 +394,9 @@ private fun AiParseResultSection(
         is AiParseUiState.Success -> {
             val alloc = aiState.allocation
             val modeLabel = if (aiState.usedOfflineFallback) {
-                "Offline preview sample"
+                stringResource(R.string.ai_mode_offline_sample)
             } else {
-                "Parsed via Gemini 2.5 Flash"
+                stringResource(R.string.ai_mode_gemini)
             }
             Card(
                 modifier = Modifier
@@ -403,10 +412,19 @@ private fun AiParseResultSection(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        MetricMini("Balance", formatCompactUsd(alloc.totalPortfolioValue))
-                        MetricMini("Equities", String.format(Locale.US, "%.0f%%", alloc.equitiesWeightPct))
-                        MetricMini("ER", String.format(Locale.US, "%.2f%%", alloc.weightedExpenseRatioPct))
-                        MetricMini("Yield", String.format(Locale.US, "%.2f%%", alloc.dividendYieldPct))
+                        MetricMini(stringResource(R.string.metric_balance), formatCompactUsd(alloc.totalPortfolioValue))
+                        MetricMini(
+                            stringResource(R.string.metric_equities),
+                            String.format(Locale.US, "%.0f%%", alloc.equitiesWeightPct),
+                        )
+                        MetricMini(
+                            stringResource(R.string.metric_er),
+                            String.format(Locale.US, "%.2f%%", alloc.weightedExpenseRatioPct),
+                        )
+                        MetricMini(
+                            stringResource(R.string.metric_yield),
+                            String.format(Locale.US, "%.2f%%", alloc.dividendYieldPct),
+                        )
                     }
                     Button(
                         onClick = { onApplyAllocation(alloc) },
@@ -415,7 +433,7 @@ private fun AiParseResultSection(
                             .heightIn(min = 48.dp)
                             .testTag("apply_ai_allocation_btn"),
                     ) {
-                        Text("Apply Allocation to Canvas")
+                        Text(stringResource(R.string.action_apply_ai_canvas))
                     }
                 }
             }
@@ -435,12 +453,12 @@ private fun ExportSheetContent(
     onOpenPro: () -> Unit,
 ) {
     Text(
-        text = "Export Runway & Backups",
+        text = stringResource(R.string.export_sheet_title),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.testTag("export_sheet_title"),
     )
     Text(
-        text = "Free year-by-year CSV & plain-text schedules with spreadsheet formula-injection protection.",
+        text = stringResource(R.string.export_sheet_subtitle),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -455,7 +473,7 @@ private fun ExportSheetContent(
         ) {
             Icon(Icons.Default.FileDownload, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Save CSV", maxLines = 2)
+            Text(stringResource(R.string.action_save_csv), maxLines = 2)
         }
         OutlinedButton(
             onClick = onShareCsv,
@@ -466,7 +484,7 @@ private fun ExportSheetContent(
         ) {
             Icon(Icons.Default.Share, contentDescription = null)
             Spacer(Modifier.padding(3.dp))
-            Text("Share CSV", maxLines = 2)
+            Text(stringResource(R.string.action_share_csv), maxLines = 2)
         }
     }
 
@@ -477,7 +495,7 @@ private fun ExportSheetContent(
             .heightIn(min = 48.dp)
             .testTag("share_summary_btn"),
     ) {
-        Text("Share Plain-Text Runway Summary")
+        Text(stringResource(R.string.action_share_summary))
     }
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -492,12 +510,12 @@ private fun ExportSheetContent(
         ) {
             Icon(Icons.Default.PictureAsPdf, contentDescription = null)
             Spacer(Modifier.padding(4.dp))
-            Text("Export Multi-Page PDF Runway Report (Pro)")
+            Text(stringResource(R.string.action_export_pdf))
         }
     } else {
         ProLockBanner(
-            featureTitle = "Branded Multi-Page PDF Runway Report",
-            detail = "Includes sequence percentiles, crash-stress ledger & Guyton-Klinger guardrail schedule.",
+            featureTitle = stringResource(R.string.export_pdf_lock_title),
+            detail = stringResource(R.string.export_pdf_lock_detail),
             onUpgradeClick = onOpenPro,
         )
     }
@@ -521,7 +539,7 @@ private fun BackupJsonRow(
                 .heightIn(min = 48.dp)
                 .testTag("export_json_btn"),
         ) {
-            Text("Backup JSON", maxLines = 2)
+            Text(stringResource(R.string.action_backup_json), maxLines = 2)
         }
         OutlinedButton(
             onClick = onImportBackupJson,
@@ -530,7 +548,7 @@ private fun BackupJsonRow(
                 .heightIn(min = 48.dp)
                 .testTag("import_json_btn"),
         ) {
-            Text("Import JSON", maxLines = 2)
+            Text(stringResource(R.string.action_import_json), maxLines = 2)
         }
     }
 }
@@ -552,14 +570,14 @@ private fun ProStudioSheetContent(
     val activity = context as? Activity
 
     Text(
-        text = "CoastRunway Pro & Cloud Sync",
+        text = stringResource(R.string.pro_studio_title),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.testTag("pro_studio_title"),
     )
     val studioDescription = if (state.isPro) {
-        "Pro active — AI parser, comparison matrix, PDF reports & cloud backup unlocked."
+        stringResource(R.string.pro_studio_active_desc)
     } else {
-        "Free tier stays ad-free & offline forever. Upgrade for AI parsing, PDF reports & cloud sync."
+        stringResource(R.string.pro_studio_free_desc)
     }
     Text(
         text = studioDescription,
@@ -582,7 +600,7 @@ private fun ProStudioSheetContent(
             .heightIn(min = 48.dp)
             .testTag("restore_purchases_btn"),
     ) {
-        Text("Restore Play Purchases")
+        Text(stringResource(R.string.action_restore_purchases))
     }
 
     if (BuildConfig.DEBUG) {
@@ -628,9 +646,9 @@ private fun ProPreviewDebugCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Pro Preview Mode (Test / Offline QA)", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.pro_preview_title), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "Evaluates Pro workflows without Play Store checkout.",
+                    stringResource(R.string.pro_preview_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -653,14 +671,14 @@ private fun CloudSyncSection(
     onRestoreCloud: () -> Unit,
 ) {
     Text(
-        text = "Optional Cloud Sync (Tenant ${BuildConfig.FIREBASE_TENANT_ID})",
+        text = stringResource(R.string.cloud_sync_title_fmt, BuildConfig.FIREBASE_TENANT_ID),
         style = MaterialTheme.typography.titleMedium,
     )
     if (state.cloudSync.signedInUid == null) {
         val signInLabel = if (state.cloudSync.isFirebaseAvailable) {
-            "Sign in with Google (Optional)"
+            stringResource(R.string.action_sign_in_google)
         } else {
-            "Cloud Sync Offline Preview"
+            stringResource(R.string.action_cloud_offline_preview)
         }
         OutlinedButton(
             onClick = onSignInGoogle,
@@ -674,7 +692,10 @@ private fun CloudSyncSection(
         }
     } else {
         Text(
-            text = "Signed in: ${state.cloudSync.signedInEmail ?: state.cloudSync.signedInUid}",
+            text = stringResource(
+                R.string.cloud_signed_in_fmt,
+                state.cloudSync.signedInEmail ?: state.cloudSync.signedInUid,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -686,7 +707,7 @@ private fun CloudSyncSection(
             ) {
                 Icon(Icons.Default.CloudUpload, contentDescription = null)
                 Spacer(Modifier.padding(3.dp))
-                Text("Backup Now")
+                Text(stringResource(R.string.action_backup_now))
             }
             OutlinedButton(
                 onClick = onRestoreCloud,
@@ -695,11 +716,11 @@ private fun CloudSyncSection(
             ) {
                 Icon(Icons.Default.CloudDone, contentDescription = null)
                 Spacer(Modifier.padding(3.dp))
-                Text("Restore")
+                Text(stringResource(R.string.action_restore))
             }
         }
         TextButton(onClick = onSignOutGoogle) {
-            Text("Sign Out")
+            Text(stringResource(R.string.action_sign_out))
         }
     }
 }
@@ -710,13 +731,13 @@ private fun AppearanceSection(
     onToggleDynamicColor: (Boolean) -> Unit,
     onSetThemePreference: (ThemePreference) -> Unit,
 ) {
-    Text("Appearance", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.appearance_title), style = MaterialTheme.typography.titleMedium)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.appearance_dynamic_color), style = MaterialTheme.typography.bodyLarge)
         Switch(
             checked = state.preferences.dynamicColorEnabled,
             onCheckedChange = onToggleDynamicColor,
@@ -725,10 +746,15 @@ private fun AppearanceSection(
     }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ThemePreference.entries.forEach { mode ->
+            val themeLabel = when (mode) {
+                ThemePreference.SYSTEM -> stringResource(R.string.theme_system)
+                ThemePreference.LIGHT -> stringResource(R.string.theme_light)
+                ThemePreference.DARK -> stringResource(R.string.theme_dark)
+            }
             FilterChip(
                 selected = state.preferences.themePreference == mode,
                 onClick = { onSetThemePreference(mode) },
-                label = { Text(mode.name.lowercase(Locale.US).replaceFirstChar { it.uppercase() }) },
+                label = { Text(themeLabel) },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             )
         }
@@ -762,7 +788,7 @@ private fun OfferingCard(
                     if (offering.isBestValue) {
                         Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                             Text(
-                                text = "BEST VALUE",
+                                text = stringResource(R.string.badge_best_value),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 4.dp),
                             )
@@ -782,7 +808,7 @@ private fun OfferingCard(
                     .heightIn(min = 48.dp)
                     .testTag("buy_${offering.productId}"),
             ) {
-                Text("Select")
+                Text(stringResource(R.string.action_select))
             }
         }
     }
@@ -798,7 +824,7 @@ private fun ScenarioPickerSheetContent(
     var newName by rememberSaveable { mutableStateOf("") }
 
     Text(
-        text = "Saved Scenarios",
+        text = stringResource(R.string.scenarios_sheet_title),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.testTag("scenarios_sheet_title"),
     )
@@ -810,7 +836,7 @@ private fun ScenarioPickerSheetContent(
         OutlinedTextField(
             value = newName,
             onValueChange = { newName = it },
-            label = { Text("Save as new scenario") },
+            label = { Text(stringResource(R.string.label_save_as_new_scenario)) },
             singleLine = true,
             modifier = Modifier.weight(1f).testTag("scenario_name_field"),
         )
@@ -821,7 +847,7 @@ private fun ScenarioPickerSheetContent(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("save_scenario_btn"),
         ) {
-            Text("Save")
+            Text(stringResource(R.string.action_save))
         }
     }
 
@@ -878,14 +904,19 @@ private fun ScenarioItemCard(
                     if (isActive) {
                         Icon(
                             Icons.Default.CheckCircle,
-                            contentDescription = "Active",
+                            contentDescription = stringResource(R.string.cd_active),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
                 val portfolioLabel = formatCompactUsd(scenario.currentPortfolio)
                 Text(
-                    text = "${scenario.fireMode.name} · $portfolioLabel · Retire ${scenario.targetRetirementAge}",
+                    text = stringResource(
+                        R.string.scenario_meta_fmt,
+                        localizedModeLabel(scenario.fireMode),
+                        portfolioLabel,
+                        scenario.targetRetirementAge,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -895,11 +926,21 @@ private fun ScenarioItemCard(
                     onClick = onDelete,
                     modifier = Modifier.testTag("delete_scenario_${scenario.id}"),
                 ) {
-                    Icon(Icons.Default.DeleteOutline, contentDescription = "Delete ${scenario.name}")
+                    Icon(
+                        Icons.Default.DeleteOutline,
+                        contentDescription = stringResource(R.string.cd_delete_fmt, scenario.name),
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun localizedModeLabel(mode: FireMode): String = when (mode) {
+    FireMode.COAST -> stringResource(R.string.mode_coast)
+    FireMode.BARISTA -> stringResource(R.string.mode_barista)
+    FireMode.FULL_FIRE -> stringResource(R.string.mode_full_fire)
 }
 
 @Composable
@@ -938,7 +979,7 @@ private fun ProLockBanner(
                     .heightIn(min = 48.dp)
                     .testTag("upgrade_pro_cta"),
             ) {
-                Text("Unlock CoastRunway Pro")
+                Text(stringResource(R.string.action_unlock_pro))
             }
         }
     }
