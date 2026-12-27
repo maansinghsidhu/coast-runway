@@ -41,8 +41,7 @@ object ExportSanitizer {
         }
     }
 
-    private fun startsWithDangerousChar(value: String): Boolean =
-        value.isNotEmpty() && value.first() in dangerousPrefixChars
+    private fun startsWithDangerousChar(value: String): Boolean = value.isNotEmpty() && value.first() in dangerousPrefixChars
 
     fun buildCsvSchedule(result: SimulationResult): String {
         val sb = StringBuilder(4096)

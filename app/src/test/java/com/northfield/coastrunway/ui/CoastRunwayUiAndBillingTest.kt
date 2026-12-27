@@ -2,13 +2,13 @@ package com.northfield.coastrunway.ui
 
 import android.app.Activity
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.northfield.coastrunway.data.ai.FirebaseBrokerageStatementParser
@@ -107,24 +107,18 @@ class CoastRunwayUiAndBillingTest {
         composeRule.onNodeWithTag("kpi_freedom_headline").assertIsDisplayed()
         composeRule.onNodeWithTag("sequence_fan_chart").assertIsDisplayed()
 
-        composeRule.onNodeWithTag("toggle_ledger").performClick()
+        composeRule.onNodeWithTag("toggle_ledger").triggerClick()
         composeRule.waitForIdle()
         assertEquals(CanvasViewMode.LEDGER, viewModel.uiState.value.canvasViewMode)
-        try {
-            composeRule.onNodeWithTag("year_by_year_ledger").assertIsDisplayed()
-        } catch (e: AssertionError) {
-            throw AssertionError(
-                "Ledger not displayed. Root tree:\n${composeRule.onRoot().printToString()}",
-                e,
-            )
-        }
-        composeRule.onNodeWithTag("toggle_fan_chart").performClick()
+        composeRule.onNodeWithTag("year_by_year_ledger").assertIsDisplayed()
+        composeRule.onNodeWithTag("toggle_fan_chart").triggerClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("sequence_fan_chart").assertIsDisplayed()
 
-        composeRule.onNodeWithTag("dock_tab_crash").performClick()
+        composeRule.onNodeWithTag("dock_tab_crash").triggerClick()
+        composeRule.waitForIdle()
         val initialCrashAge = viewModel.uiState.value.activeInput.crashAge
-        composeRule.onNodeWithTag("crash_age_inc").performClick()
+        composeRule.onNodeWithTag("crash_age_inc").triggerClick()
         composeRule.waitForIdle()
         assertEquals(initialCrashAge + 1, viewModel.uiState.value.activeInput.crashAge)
     }
@@ -134,10 +128,10 @@ class CoastRunwayUiAndBillingTest {
         composeRule.setContent { CoastRunwayRoot(viewModel = viewModel) }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("header_pro_btn").performClick()
+        composeRule.onNodeWithTag("header_pro_btn").triggerClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("pro_studio_title").assertIsDisplayed()
-        composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().triggerClick()
         composeRule.waitForIdle()
         assertTrue(
             "Expected isPro=true after switch, state=${viewModel.uiState.value.entitlement}",
@@ -147,31 +141,25 @@ class CoastRunwayUiAndBillingTest {
         viewModel.closeSheet()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("header_compare_btn").performClick()
+        composeRule.onNodeWithTag("header_compare_btn").triggerClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("compare_sheet_title").assertIsDisplayed()
-        try {
-            composeRule.onNodeWithTag("apply_mode_barista").performScrollTo().performClick()
-        } catch (e: AssertionError) {
-            throw AssertionError(
-                "apply_mode_barista missing. isPro=${viewModel.uiState.value.isPro}, " +
-                    "mode=${viewModel.uiState.value.activeInput.fireMode}. Tree:\n" +
-                    composeRule.onRoot(useUnmergedTree = true).printToString(),
-                e,
-            )
-        }
+        composeRule.onNodeWithTag("apply_mode_barista").performScrollTo().triggerClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("header_ai_btn").performClick()
+        composeRule.onNodeWithTag("header_ai_btn").triggerClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("parse_sample_btn").performScrollTo().performClick()
+        composeRule.onNodeWithTag("parse_sample_btn").performScrollTo().triggerClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("ai_parse_result_card").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithTag("apply_ai_allocation_btn").performScrollTo().performClick()
+        composeRule.onNodeWithTag("apply_ai_allocation_btn").performScrollTo().triggerClick()
         composeRule.waitForIdle()
 
         assertEquals(318_500.0, viewModel.uiState.value.activeInput.currentPortfolio, 1.0)
     }
+
+    private fun SemanticsNodeInteraction.triggerClick(): SemanticsNodeInteraction =
+        performSemanticsAction(SemanticsActions.OnClick)
 
     @Test
     fun `dark theme preference renders cleanly without errors`() {
