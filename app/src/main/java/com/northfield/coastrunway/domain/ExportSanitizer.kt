@@ -27,8 +27,7 @@ object ExportSanitizer {
     fun sanitizeCsvCell(raw: String): String {
         val cleaned = raw.replace("\r\n", " ").replace('\n', ' ')
         val trimmedStart = cleaned.trimStart()
-        val needsFormulaNeutralization =
-            startsWithDangerousChar(cleaned) || startsWithDangerousChar(trimmedStart)
+        val needsFormulaNeutralization = hasRiskyPrefix(cleaned) || hasRiskyPrefix(trimmedStart)
         val neutralized = if (needsFormulaNeutralization) "'$cleaned" else cleaned
         val mustQuote = neutralized.contains(',') ||
             neutralized.contains('"') ||
@@ -41,7 +40,7 @@ object ExportSanitizer {
         }
     }
 
-    private fun startsWithDangerousChar(value: String): Boolean = value.isNotEmpty() && value.first() in dangerousPrefixChars
+    private fun hasRiskyPrefix(s: String): Boolean = s.isNotEmpty() && s.first() in dangerousPrefixChars
 
     fun buildCsvSchedule(result: SimulationResult): String {
         val sb = StringBuilder(4096)
